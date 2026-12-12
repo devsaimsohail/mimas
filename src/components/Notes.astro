@@ -1,0 +1,396 @@
+---
+import { reviews, topics } from '../data/reviews';
+import { site } from '../data/site';
+import Photo from './Photo.astro';
+
+// hand-pinned positions on the board (desktop). Not a grid, not equal sizes.
+const pins: Record<string, { x: number; y: number; w: number; r: number; tape: number }> = {
+  hannah: { x: 0, y: 70, w: 31, r: -2.5, tape: -4 },
+  deb: { x: 33, y: 0, w: 37, r: 1.6, tape: 3 },
+  rebecca: { x: 72.5, y: 96, w: 27, r: 3, tape: -2 },
+  shilpa: { x: 5, y: 640, w: 25, r: 2.2, tape: 5 },
+  helen: { x: 40, y: 590, w: 25, r: -3, tape: -6 },
+};
+---
+
+<section class="notes wrap" id="notes" data-section="Notes" aria-labelledby="notes-title">
+  <div class="notes__head">
+    <h2 class="notes__title" id="notes-title">Don't take our <em>word&nbsp;for&nbsp;it.</em></h2>
+    <p class="notes__sub">
+      Public reviews from Google, as written. <span class="confirm">CONFIRM client is happy to feature these</span>
+    </p>
+  </div>
+
+  <div class="topics" aria-label="What reviewers mention most">
+    <p class="topics__label eyebrow">Google says people mention</p>
+    <ul role="list">
+      {
+        topics.map((t, i) => (
+          <li class="ttag" style={`--r:${[-3, 2, -1.5, 3][i]}deg; --d:${[22, 38, 16, 30][i]}px`}>
+            <span class="ttag__cord" aria-hidden="true" />
+            <span class="ttag__body">
+              {t.label} <span class="num">×{t.count}</span>
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <p class="notes__hint hand" aria-hidden="true">go on, shuffle them</p>
+
+  <div class="board" data-board>
+    {
+      reviews.map((r) => {
+        const p = pins[r.id];
+        return (
+          <figure
+            class:list={['note', { 'note--pull': r.pull }]}
+            style={`--x:${p.x}%; --y:${p.y}px; --w:${p.w}%; --r:${p.r}deg; --tape:${p.tape}deg`}
+            data-note
+            data-cursor="Drag"
+          >
+            <span class="note__tape" aria-hidden="true" />
+            <div class="note__paper">
+              <p class="note__stars" aria-label={`${r.stars} out of 5 stars`}>
+                {'★'.repeat(r.stars)}
+              </p>
+              <blockquote class="note__quote">
+                <p>“{r.quote}”</p>
+              </blockquote>
+              <figcaption class="note__who">
+                <span class="note__name">{r.author}</span>
+                {r.tag && <span class="note__tag">{r.tag}</span>}
+                {r.context && <span class="note__ctx">{r.context}</span>}
+              </figcaption>
+            </div>
+            {r.ownerReply && (
+              <p class="note__reply hand">
+                <span class="sr-only">Mima's replied: </span>
+                <span aria-hidden="true" class="note__arrow">↳</span> {r.ownerReply}
+              </p>
+            )}
+          </figure>
+        );
+      })
+    }
+    <figure class="note note--snap" style="--x:71%; --y:640px; --w:21%; --r:4deg; --tape:-3deg" data-note data-cursor="Drag">
+      <span class="note__tape" aria-hidden="true"></span>
+      <div class="note__paper note__paper--snap">
+        <Photo
+          name="finished-1"
+          ratio="4/5"
+          alt="A black Labrador puppy sitting on the grooming table at Mima's"
+          label="a freshly groomed pup"
+          sizes="(min-width: 900px) 22vw, 70vw"
+          widths={[400, 640, 900]}
+          focus="40% 55%"
+        />
+        <figcaption class="note__snap-cap hand">fresh off the table</figcaption>
+      </div>
+    </figure>
+  </div>
+
+  <a class="notes__more ink-link ink-link--always" href={site.maps.url} target="_blank" rel="noopener">
+    Read all {site.proof.googleReviews} on Google <span aria-hidden="true">→</span>
+  </a>
+</section>
+
+<style>
+  .notes {
+    position: relative;
+    padding-top: 150px;
+    padding-bottom: 110px;
+    contain-intrinsic-size: auto 1500px;
+  }
+  .notes__head {
+    display: grid;
+    gap: 18px;
+  }
+  .notes__title {
+    font-size: var(--step-4);
+    max-width: 10ch;
+  }
+  .notes__title em { color: var(--mima-orange); font-weight: 520; }
+  .notes__sub {
+    color: var(--plum-soft);
+    max-width: 30em;
+    font-size: 0.98rem;
+  }
+
+  /* ---------- topic hang-tags on a string ---------- */
+  .topics {
+    position: relative;
+    margin-top: 64px;
+  }
+  .topics ul::before {
+    content: '';
+    position: absolute;
+    left: calc(-1 * var(--gutter));
+    right: calc(-1 * var(--gutter));
+    top: 0;
+    height: 1.5px;
+    background: var(--charcoal);
+  }
+  .topics__label {
+    margin-bottom: 12px;
+    color: var(--plum-soft);
+    text-align: right;
+  }
+  .topics ul {
+    position: relative;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+  }
+  .ttag {
+    position: relative;
+    padding-top: var(--d);
+    transform-origin: 50% 0;
+    rotate: var(--r);
+  }
+  .ttag__cord {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 1.5px;
+    height: calc(var(--d) + 12px);
+    background: var(--charcoal);
+  }
+  .ttag__body {
+    position: relative;
+    display: block;
+    padding: 24px 16px 10px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    background: var(--chalk);
+    clip-path: polygon(20% 0, 80% 0, 100% 22%, 100% 100%, 0 100%, 0 22%);
+    white-space: nowrap;
+  }
+  .ttag__body::before {
+    /* punched hole */
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 7px;
+    width: 9px;
+    height: 9px;
+    translate: -50% 0;
+    border-radius: 50%;
+    background: var(--biscuit);
+    box-shadow: 0 0 0 2px var(--charcoal);
+  }
+  .ttag__body .num { color: var(--plum-soft); font-weight: 500; }
+
+  .notes__hint {
+    display: none;
+  }
+
+  /* ---------- board: mobile is a swipeable row ---------- */
+  .board {
+    display: flex;
+    gap: 22px;
+    margin: 56px calc(-1 * var(--gutter)) 0;
+    padding: 34px var(--gutter) 30px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+    align-items: flex-start;
+  }
+  .board::-webkit-scrollbar { display: none; }
+
+  .note {
+    position: relative;
+    flex: 0 0 82vw;
+    max-width: 360px;
+    margin: 0;
+    scroll-snap-align: start;
+    rotate: var(--r);
+    touch-action: pan-x pan-y;
+  }
+  .note__paper {
+    position: relative;
+    padding: 30px 26px 24px;
+    background: var(--chalk);
+    box-shadow: 0 1px 0 rgb(28 22 18 / 0.12), 0 14px 22px -18px rgb(28 22 18 / 0.45);
+  }
+  .note--pull .note__paper {
+    background: var(--mima-orange);
+    color: var(--plum-ink);
+  }
+  .note__tape {
+    position: absolute;
+    left: 50%;
+    top: -14px;
+    z-index: 2;
+    width: 112px;
+    height: 30px;
+    translate: -50% 0;
+    rotate: var(--tape);
+    background: rgb(247 199 155 / 0.62);
+    backdrop-filter: none;
+    clip-path: polygon(3% 0, 97% 4%, 100% 22%, 96% 46%, 100% 74%, 97% 100%, 2% 96%, 0 70%, 4% 48%, 0 20%);
+    mix-blend-mode: multiply;
+  }
+  .note--pull .note__tape { background: rgb(255 251 243 / 0.7); mix-blend-mode: normal; }
+  .note__stars {
+    font-size: 0.95rem;
+    letter-spacing: 0.18em;
+    color: var(--plum-ink);
+  }
+  .note__quote {
+    margin: 12px 0 0;
+  }
+  .note__quote p {
+    font: 400 1.18rem/1.38 var(--f-display);
+    font-variation-settings: 'SOFT' 60, 'opsz' 24;
+    hanging-punctuation: first;
+    text-indent: -0.42em;
+  }
+  .note--pull .note__quote p {
+    font: italic 500 clamp(2rem, 1.2rem + 2.4vw, 3.3rem) / 1.02 var(--f-display);
+    letter-spacing: -0.02em;
+    text-indent: -0.38em;
+  }
+  .note__who {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+    margin-top: 18px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--hairline-strong);
+    font-size: 0.88rem;
+  }
+  .note__name { font-weight: 700; }
+  .note__tag {
+    padding: 1px 8px;
+    border: 1px solid var(--hairline-strong);
+    border-radius: 999px;
+    font-size: 0.78rem;
+  }
+  .note__ctx { width: 100%; color: var(--plum-soft); font-style: italic; }
+  .note--pull .note__ctx { color: var(--plum-ink); }
+  .note__paper--snap {
+    padding: 14px 14px 10px;
+  }
+  .note__snap-cap {
+    margin-top: 8px;
+    font-size: 1.7rem;
+    text-align: center;
+    rotate: -2deg;
+  }
+  .note--snap { flex-basis: 68vw; max-width: 280px; }
+  .note__reply {
+    margin: 14px 10px 0 18px;
+    font-size: 1.6rem;
+    line-height: 1;
+    rotate: -1.5deg;
+  }
+  .note__arrow { font-family: var(--f-body); font-size: 1rem; vertical-align: 0.2em; }
+
+  .notes__more {
+    display: inline-block;
+    margin-top: 40px;
+    font-weight: 650;
+    font-size: 1.1rem;
+  }
+
+  @media (min-width: 900px) {
+    .notes { padding-top: 200px; padding-bottom: 150px; }
+    .notes__head {
+      grid-template-columns: 1.3fr 1fr;
+      align-items: end;
+    }
+    .notes__sub { justify-self: end; text-align: right; }
+    .topics { margin-top: 90px; }
+    .topics ul { padding-left: 22%; gap: 0 34px; }
+    .notes__hint {
+      display: block;
+      position: absolute;
+      right: 6vw;
+      margin-top: 30px;
+      font-size: 2rem;
+      rotate: 4deg;
+      z-index: 5;
+    }
+    .board {
+      position: relative;
+      display: block;
+      height: 1060px;
+      margin: 90px 0 0;
+      padding: 0;
+      overflow: visible;
+    }
+    .note {
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      width: var(--w);
+      max-width: none;
+      touch-action: none;
+      user-select: none;
+    }
+    .note__paper { padding: 36px 32px 28px; }
+    .note__paper.note__paper--snap { padding: 16px 16px 12px; }
+    .note--pull .note__paper { padding: 48px 44px 40px; }
+    .note__quote p { font-size: 1.28rem; }
+    .notes__more { margin-top: 10px; float: right; }
+  }
+</style>
+
+<script>
+  import { gsap, onPage, prefersReduced, isFinePointer, loadDraggable, whenNear } from '../scripts/motion';
+
+  onPage(() => {
+    const board = document.querySelector<HTMLElement>('[data-board]');
+    if (!board) return;
+    let instances: { kill: () => void }[] = [];
+    let mql: MediaQueryList | null = null;
+
+    const enable = async () => {
+      if (!window.matchMedia('(min-width: 900px)').matches || !isFinePointer()) return;
+      const Draggable = await loadDraggable();
+      const notes = Array.from(board.querySelectorAll<HTMLElement>('[data-note]'));
+      let z = 10;
+      instances = notes.map((n) => {
+        const base = parseFloat(getComputedStyle(n).getPropertyValue('--r')) || 0;
+        n.style.rotate = '0deg';
+        gsap.set(n, { rotation: base });
+        return Draggable.create(n, {
+          type: 'x,y',
+          bounds: board,
+          zIndexBoost: false,
+          onPress() {
+            n.style.zIndex = String(++z);
+            if (!prefersReduced()) gsap.to(n, { scale: 1.03, rotation: base * 0.4, duration: 0.25, ease: 'power2.out' });
+          },
+          onRelease() {
+            if (!prefersReduced()) gsap.to(n, { scale: 1, rotation: base, duration: 0.6, ease: 'elastic.out(1, 0.5)' });
+          },
+        })[0];
+      });
+    };
+
+    const stop = whenNear(board, enable, '400px');
+    mql = window.matchMedia('(min-width: 900px)');
+    const onChange = () => {
+      instances.forEach((d) => d.kill());
+      instances = [];
+      board.querySelectorAll<HTMLElement>('[data-note]').forEach((n) => {
+        gsap.set(n, { clearProps: 'transform,zIndex' });
+        n.style.rotate = '';
+      });
+      enable();
+    };
+    mql.addEventListener('change', onChange);
+
+    return () => {
+      stop();
+      mql?.removeEventListener('change', onChange);
+      instances.forEach((d) => d.kill());
+    };
+  });
+</script>

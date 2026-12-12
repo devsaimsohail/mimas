@@ -1,0 +1,110 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../data/site';
+---
+
+<Base title={`Page not found | ${site.name}`} description="This page went for a walk." noindex>
+  <Nav home="/" />
+  <main id="main" class="lost wrap" transition:animate="fade">
+    <div class="lost__tag" aria-hidden="true">
+      <span class="lost__string"></span>
+      <span class="lost__body">
+        <span class="lost__hole"></span>
+        <span class="lost__code num">404</span>
+        <span class="lost__note hand">back soon, probably</span>
+      </span>
+    </div>
+    <div class="lost__copy">
+      <h1 class="lost__title">This page went for <em>a&nbsp;walk.</em></h1>
+      <p class="lost__sub">It'll turn up, sniffing something. In the meantime, the home page knows where everything is.</p>
+      <p class="lost__actions">
+        <a class="lost__home" href="/">Take me home <span aria-hidden="true">→</span></a>
+        <a class="ink-link ink-link--always num" href={`tel:${site.phone.tel}`}>{site.phone.display}</a>
+      </p>
+    </div>
+  </main>
+  <Footer home="/" />
+</Base>
+
+<style>
+  .lost {
+    min-height: 100svh;
+    display: grid;
+    align-content: center;
+    gap: 48px;
+    padding-top: 140px;
+    padding-bottom: 120px;
+  }
+  .lost__tag {
+    position: relative;
+    justify-self: center;
+    width: 220px;
+    transform-origin: 50% -40vh;
+    animation: lost-swing 3.6s ease-in-out infinite;
+  }
+  .lost__string {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% - 26px);
+    width: 1.5px;
+    height: 120vh;
+    background: var(--charcoal);
+  }
+  .lost__body {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    padding: 64px 20px 30px;
+    background: var(--apricot);
+    clip-path: polygon(22% 0, 78% 0, 100% 14%, 100% 100%, 0 100%, 0 14%);
+  }
+  .lost__hole {
+    position: absolute;
+    left: 50%;
+    top: 18px;
+    width: 18px;
+    height: 18px;
+    translate: -50% 0;
+    border-radius: 50%;
+    background: var(--biscuit);
+    box-shadow: 0 0 0 3.5px var(--charcoal);
+  }
+  .lost__code {
+    font: 400 5.6rem/0.85 var(--f-display);
+    font-variation-settings: 'SOFT' 100, 'opsz' 144;
+  }
+  .lost__note { font-size: 1.6rem; rotate: -3deg; }
+  .lost__title { font-size: var(--step-4); max-width: 10ch; }
+  .lost__title em { color: var(--mima-orange); font-weight: 520; }
+  .lost__sub { margin-top: 22px; max-width: 30em; font-size: var(--step-1); }
+  .lost__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px 30px;
+    margin-top: 32px;
+  }
+  .lost__home {
+    padding: 15px 26px;
+    border-radius: 999px;
+    background: var(--plum-ink);
+    color: var(--chalk);
+    font-weight: 650;
+    text-decoration: none;
+  }
+  .lost__home:hover { background: var(--mima-orange); color: var(--plum-ink); }
+  @keyframes lost-swing {
+    0%, 100% { rotate: -3deg; }
+    50% { rotate: 3deg; }
+  }
+  @media (min-width: 900px) {
+    .lost {
+      grid-template-columns: 1fr 1.4fr;
+      align-items: center;
+    }
+    .lost__tag { width: 260px; }
+  }
+</style>

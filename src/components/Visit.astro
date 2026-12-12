@@ -1,0 +1,308 @@
+---
+import Photo from './Photo.astro';
+
+const steps = [
+  {
+    n: '1',
+    title: 'Hello.',
+    body: 'We meet your dog, hear about their coat, their quirks and how they feel about baths. Nervous? Tell us. We go at their pace.',
+    note: 'no rushing, ever',
+    photo: { name: 'visit-1', alt: 'Four dogs on the salon floor looking up at a treat in a groomer’s hand', label: 'saying hello at the front desk', focus: '50% 60%' },
+    bg: 'var(--biscuit)',
+  },
+  {
+    n: '2',
+    title: 'Bath.',
+    body: 'A proper wash with the right shampoo for their skin and coat.',
+    photo: { name: 'visit-2', alt: 'A dog being washed in the salon bath', label: 'in the bath, mid-lather' },
+    bg: 'var(--bath-blue)',
+  },
+  {
+    n: '3',
+    title: 'Blow-dry & brush.',
+    body: 'Dried and brushed out until the coat is soft and tangle-free.',
+    photo: { name: 'visit-3', alt: 'A dog being blow-dried and brushed', label: 'blow-dry, ears flying' },
+    bg: 'var(--apricot)',
+  },
+  {
+    n: '4',
+    title: 'Trim & finish.',
+    body: 'The cut you asked for, a neat tidy around eyes and paws, nails done. Then we call you.',
+    // based on a real review: "ready to be picked up exactly when they told me"
+    note: 'ready when we said it would be',
+    photo: { name: 'visit-4', alt: 'A French bulldog and a long-haired dachshund sitting on the grooming table, freshly groomed', label: 'all done, very pleased with themselves', focus: '50% 18%' },
+    bg: 'var(--plum-ink)',
+  },
+];
+---
+
+<section class="visit" id="visit" data-section="The Visit" aria-labelledby="visit-title">
+  <div class="visit__pin" data-visit-pin>
+    <div class="visit__track" data-visit-track>
+      {
+        steps.map((s, i) => (
+          <article class:list={['vp', `vp--${i + 1}`, { 'on-dark': i === 3 }]} style={`--bg:${s.bg}`} aria-label={`Step ${s.n}: ${s.title}`}>
+            <span class="vp__rule ruler-y" aria-hidden="true" />
+            {i === 0 && (
+              <h2 class="visit__title" id="visit-title">
+                What happens when you <em>drop&nbsp;in.</em>
+              </h2>
+            )}
+            <span class="vp__num" aria-hidden="true">
+              {s.n}
+            </span>
+            <div class="vp__text">
+              <p class="eyebrow vp__step">Step {s.n} of 4</p>
+              <h3 class="vp__title">{s.title}</h3>
+              <p class="vp__body">{s.body}</p>
+            </div>
+            <div class="vp__photo">
+              <Photo
+                name={s.photo.name}
+                alt={s.photo.alt}
+                label={s.photo.label}
+                ratio="3/2"
+                focus={(s.photo as { focus?: string }).focus}
+                sizes="(min-width: 900px) 38vw, 90vw"
+              />
+            </div>
+            {s.note && (
+              <p class="vp__note hand" aria-hidden="true">
+                {s.note}
+              </p>
+            )}
+          </article>
+        ))
+      }
+    </div>
+
+    <div class="visit__tape" aria-hidden="true">
+      <span class="visit__fill" data-visit-fill></span>
+      <span class="visit__ticks ruler-x"></span>
+      <ol class="visit__labels">
+        <li>Hello</li>
+        <li>Bath</li>
+        <li>Dry</li>
+        <li>Finish</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .visit {
+    position: relative;
+    background: var(--biscuit);
+  }
+
+  /* ---------- mobile: vertical stack, ruler on the side ---------- */
+  .visit__track {
+    display: flex;
+    flex-direction: column;
+  }
+  .vp {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 88px var(--gutter) 96px calc(var(--gutter) + 22px);
+    background: var(--bg);
+    color: var(--plum-ink);
+  }
+  .vp.on-dark { color: var(--chalk); }
+  .vp__rule {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    --tick: rgb(58 22 38 / 0.5);
+  }
+  .on-dark .vp__rule { --tick: rgb(255 251 243 / 0.5); }
+
+  .visit__title {
+    font-size: var(--step-4);
+    margin-bottom: 56px;
+    max-width: 9ch;
+  }
+  .visit__title em { color: var(--mima-orange); font-weight: 520; }
+
+  .vp__num {
+    font: 300 9rem/0.78 var(--f-display);
+    font-variation-settings: 'SOFT' 100, 'opsz' 144;
+    letter-spacing: -0.05em;
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--num-ink, var(--plum-ink));
+    opacity: 0.85;
+  }
+  .vp__step { margin-top: 24px; opacity: 0.8; }
+  .vp__title {
+    margin-top: 10px;
+    font-size: var(--step-3);
+  }
+  .vp__body {
+    margin-top: 18px;
+    font-size: 1.12rem;
+    max-width: 28em;
+  }
+  .vp__photo { margin-top: 36px; }
+  .vp__note {
+    margin-top: 18px;
+    font-size: 1.9rem;
+    rotate: -3deg;
+    align-self: flex-end;
+  }
+  .on-dark .vp__note { color: var(--apricot); }
+  .on-dark .vp__num { --num-ink: var(--chalk); }
+
+  .visit__tape { display: none; }
+
+  /* ---------- desktop: pinned horizontal story ---------- */
+  @media (min-width: 900px) {
+    .is-pinned .visit__pin {
+      position: relative;
+      height: 100svh;
+      overflow: hidden;
+    }
+    .visit.is-pinned .vp { background: transparent; }
+    .is-pinned .visit__track {
+      flex-direction: row;
+      width: 400vw;
+      height: 100%;
+      will-change: transform;
+    }
+    .is-pinned .vp {
+      flex: 0 0 100vw;
+      height: 100%;
+      padding: 0;
+      display: block;
+    }
+    .is-pinned .vp__rule { display: none; }
+    .is-pinned .vp > * { position: absolute; margin: 0; }
+
+    .is-pinned .visit__title {
+      left: calc(var(--gutter) + var(--ruler-w) + 2vw);
+      top: 13vh;
+      width: 42vw;
+      max-width: none;
+      font-size: clamp(3.4rem, 1rem + 4.4vw, 6.4rem);
+    }
+    .is-pinned .vp__num { font-size: 46vh; }
+    .is-pinned .vp__text { width: min(30vw, 440px); }
+    .is-pinned .vp__photo { width: 36vw; }
+    .is-pinned .vp__note { font-size: 2.2rem; }
+
+    /* 1 · Hello */
+    .is-pinned .vp--1 .vp__num { left: 44vw; bottom: -5vh; }
+    .is-pinned .vp--1 .vp__text { left: calc(var(--gutter) + var(--ruler-w) + 2vw); bottom: 15vh; }
+    .is-pinned .vp--1 .vp__photo { right: 7vw; top: 16vh; width: 33vw; }
+    .is-pinned .vp--1 .vp__note { right: 12vw; top: calc(16vh + 24vw); rotate: -4deg; }
+
+    /* 2 · Bath: photo bleeds off the left edge, numeral overlaps it */
+    .is-pinned .vp--2 .vp__photo { left: -1vw; top: 17vh; width: 50vw; }
+    .is-pinned .vp--2 .vp__num { left: 40vw; top: 6vh; }
+    .is-pinned .vp--2 .vp__text { right: 9vw; bottom: 17vh; }
+
+    /* 3 · Blow-dry: text top-left, photo tilted mid, numeral bottom-right */
+    .is-pinned .vp--3 .vp__text { left: 7vw; top: 17vh; }
+    .is-pinned .vp--3 .vp__photo { left: 39vw; top: 27vh; width: 31vw; rotate: -2deg; }
+    .is-pinned .vp--3 .vp__num { right: 4vw; bottom: -6vh; }
+
+    /* 4 · Finish: numeral huge behind, photo right, note under it */
+    .is-pinned .vp--4 .vp__num {
+      left: 50%;
+      top: 50%;
+      translate: -50% -54%;
+      font-size: 82vh;
+      opacity: 0.22;
+    }
+    .is-pinned .vp--4 .vp__text { left: 9vw; top: 24vh; }
+    .is-pinned .vp--4 .vp__photo { right: 9vw; top: 15vh; width: 38vw; rotate: 1.5deg; }
+    .is-pinned .vp--4 .vp__note { right: 12vw; top: calc(15vh + 27vw); rotate: 2deg; }
+
+    .is-pinned .visit__tape {
+      display: block;
+      position: absolute;
+      left: calc(var(--gutter) + var(--ruler-w));
+      right: var(--gutter);
+      bottom: 26px;
+      height: 46px;
+      color: var(--visit-ink, var(--plum-ink));
+    }
+    .is-pinned .visit__fill {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 14px;
+      background: var(--mima-orange);
+      transform: scaleX(0);
+      transform-origin: left;
+    }
+    .is-pinned .visit__ticks {
+      position: absolute;
+      inset: 0 0 auto;
+      --tick: currentColor;
+      border-top: 1.5px solid currentColor;
+    }
+    .is-pinned .visit__labels {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      justify-content: space-between;
+      list-style: none;
+      font-size: 0.76rem;
+      font-weight: 650;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+  }
+</style>
+
+<script>
+  import { gsap, onPage, loadScrollTrigger } from '../scripts/motion';
+  // Reduced motion and phones get the vertical stack (no pin): it's the CSS default.
+
+  onPage(async () => {
+    const section = document.querySelector<HTMLElement>('.visit');
+    if (!section) return;
+    const track = section.querySelector<HTMLElement>('[data-visit-track]')!;
+    const pin = section.querySelector<HTMLElement>('[data-visit-pin]')!;
+    const fill = section.querySelector<HTMLElement>('[data-visit-fill]')!;
+
+    const ScrollTrigger = await loadScrollTrigger();
+    const mm = gsap.matchMedia();
+
+    mm.add('(min-width: 900px) and (prefers-reduced-motion: no-preference)', () => {
+      section.classList.add('is-pinned');
+      const css = getComputedStyle(document.documentElement);
+      const c = (v: string) => css.getPropertyValue(v).trim();
+      const distance = () => track.scrollWidth - window.innerWidth;
+
+      const tl = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: {
+          trigger: pin,
+          pin: true,
+          start: 'top top',
+          end: () => `+=${distance()}`,
+          scrub: 0.8,
+          snap: { snapTo: 1 / 3, duration: { min: 0.2, max: 0.6 }, ease: 'power2.inOut', delay: 0.08 },
+          invalidateOnRefresh: true,
+        },
+      });
+      tl.to(track, { x: () => -distance(), duration: 3 }, 0)
+        .to(fill, { scaleX: 1, duration: 3 }, 0)
+        // the wash: biscuit → bath-blue → apricot → plum
+        .to(section, { backgroundColor: c('--bath-blue'), duration: 1 }, 0)
+        .to(section, { backgroundColor: c('--apricot'), duration: 1 }, 1)
+        .to(section, { backgroundColor: c('--plum-ink'), duration: 1 }, 2)
+        .to(section, { '--visit-ink': c('--chalk'), duration: 0.4 }, 2.5);
+
+      return () => section.classList.remove('is-pinned');
+    });
+
+    ScrollTrigger.refresh();
+    return () => mm.revert();
+  });
+</script>

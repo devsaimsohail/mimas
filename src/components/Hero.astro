@@ -1,0 +1,477 @@
+---
+import Photo from './Photo.astro';
+import { site } from '../data/site';
+
+const plain = ['Made', 'to', 'measure,'];
+const emph = ['one', 'dog', 'at', 'a', 'time.'];
+const words = [...plain, ...emph];
+const sealText = `${site.proof.googleRating} ★ on Google · ${site.proof.googleReviews} reviews · `;
+---
+
+<section class="hero wrap" id="top" data-section="Hello" aria-labelledby="hero-title">
+  <div class="hero__grid">
+    <h1 class="hero__title" id="hero-title" data-in>
+      {
+        plain.map((w, i) => (
+          <>
+            <span class="w" style={`--fur:url(#fur-${i})`}>{w}</span>{' '}
+          </>
+        ))
+      }
+      <em
+        >{
+          emph.map((w, i) => (
+            <>
+              <span class="w" style={`--fur:url(#fur-${i + plain.length})`}>{w}</span>
+              {i < emph.length - 1 ? ' ' : ''}
+            </>
+          ))
+        }</em
+      >
+    </h1>
+
+    <div class="hero__tagcol">
+      <div class="hang" data-hang>
+        <span class="hang__string" aria-hidden="true"></span>
+        <div class="hang__tag">
+          <Photo
+            name="hero-tag"
+            ratio="4/5"
+            alt="A freshly groomed merle cavoodle sitting on the grooming table, looking at the camera"
+            focus="50% 40%"
+            label="a freshly groomed dog, looking right at you"
+            sizes="(min-width: 1024px) 34vw, 72vw"
+            widths={[400, 640, 900, 1200]}
+            eager
+            class="hang__photo"
+          />
+          <svg class="hang__stitch" viewBox="0 0 100 125" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M24 4 H76 L96 22 V121 H4 V22 Z" vector-effect="non-scaling-stroke"></path>
+          </svg>
+          <span class="hang__eyelet" aria-hidden="true"></span>
+        </div>
+        <span class="hang__shadow" aria-hidden="true"></span>
+      </div>
+
+      <p class="hero__note hand" data-in>
+        first haircut?<br />we'll go slow.
+        <svg class="hero__arrow" viewBox="0 0 120 90" aria-hidden="true">
+          <path d="M108 78 C 92 70, 70 64, 56 46 C 44 30, 34 18, 14 12"></path>
+          <path d="M26 4 L 12 12 L 24 24"></path>
+        </svg>
+      </p>
+
+      <div class="seal">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <defs>
+            <path id="seal-path" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"></path>
+          </defs>
+          <text><textPath href="#seal-path" textLength="488">{sealText}{sealText}</textPath></text>
+        </svg>
+        <span class="seal__mid num" aria-hidden="true">{site.proof.googleRating}</span>
+        <span class="sr-only">Rated {site.proof.googleRating} out of 5 from {site.proof.googleReviews} Google reviews</span>
+      </div>
+    </div>
+
+    <div class="hero__copy">
+      <p class="hero__sub">
+        Gentle, patient grooming on Port Road. First haircuts, full-coat makeovers and everything between.
+      </p>
+      <div class="hero__actions">
+        <a class="ink-link ink-link--always hero__link" href="#book">Book a groom <span aria-hidden="true">→</span></a>
+        <a class="hero__phone num" href={`tel:${site.phone.tel}`} data-cursor="Call">
+          <span class="eyebrow">Ring us</span>
+          {site.phone.display}
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero__rule ruler-x" aria-hidden="true"></div>
+
+  <!-- "shot through fur": one filter per word so the words can stagger -->
+  <svg class="fur-defs" width="0" height="0" aria-hidden="true" focusable="false" data-fur-defs>
+    {
+      words.map((_, i) => (
+        <filter id={`fur-${i}`} x="-20%" y="-30%" width="140%" height="160%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed={i + 3} result="n" />
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="22" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      ))
+    }
+  </svg>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    padding-top: clamp(104px, 14vh, 150px);
+    padding-bottom: 72px;
+  }
+  .hero__grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+    grid-template-areas:
+      'title title title title title title title title title title title title'
+      '. . . tag tag tag tag tag tag tag tag tag'
+      'copy copy copy copy copy copy copy copy copy copy copy copy';
+  }
+
+  .hero__title {
+    grid-area: title;
+    position: relative;
+    z-index: 3;
+    font-size: var(--step-hero);
+    font-weight: 600;
+    line-height: 0.9;
+    letter-spacing: -0.035em;
+    font-variation-settings: 'SOFT' 30, 'opsz' 144;
+    color: var(--plum-ink);
+    max-width: 9ch;
+  }
+  .hero__title em {
+    display: block;
+    color: var(--mima-orange);
+    font-weight: 540;
+    font-variation-settings: 'opsz' 144;
+    letter-spacing: -0.04em;
+  }
+  .w {
+    display: inline-block;
+    will-change: filter, opacity;
+  }
+  :global(html.js) .hero:not(.is-ready) .w {
+    opacity: 0;
+    animation: hero-failsafe 0.01s 2.6s forwards;
+  }
+  :global(html.js) .hero:not(.is-ready) [data-in]:not(.hero__title) {
+    opacity: 0;
+    animation: hero-failsafe 0.01s 2.6s forwards;
+  }
+  @keyframes hero-failsafe {
+    to { opacity: 1; }
+  }
+  .hero.is-fur .w { filter: var(--fur); }
+
+  /* ---------- hang tag ---------- */
+  .hero__tagcol {
+    grid-area: tag;
+    position: relative;
+    z-index: 2;
+    margin-top: -64px;
+    justify-self: end;
+    width: min(76vw, 340px);
+  }
+  .hang {
+    position: relative;
+    transform-origin: 50% -70vh;
+    will-change: transform;
+  }
+  .hang__string {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% - 30px);
+    width: 1.5px;
+    height: 160vh;
+    translate: -50% 0;
+    background: linear-gradient(var(--charcoal), var(--charcoal)) center / 1.5px 100% no-repeat;
+    opacity: 0.85;
+  }
+  .hang__tag {
+    position: relative;
+    filter: drop-shadow(0 1px 0 rgb(28 22 18 / 0.25));
+  }
+  .hang__tag :global(.hang__photo) {
+    clip-path: polygon(24% 0, 76% 0, 100% 15%, 100% 100%, 0 100%, 0 15%);
+    background: var(--chalk);
+  }
+  .hang__stitch {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .hang__stitch path {
+    fill: none;
+    stroke: var(--chalk);
+    stroke-width: 1.6;
+    stroke-dasharray: 7 5;
+    opacity: 0.9;
+  }
+  .hang__eyelet {
+    position: absolute;
+    left: 50%;
+    top: 22px;
+    width: 22px;
+    height: 22px;
+    translate: -50% 0;
+    border-radius: 50%;
+    background: var(--biscuit);
+    box-shadow:
+      0 0 0 4px var(--charcoal),
+      inset 0 2px 3px rgb(28 22 18 / 0.35);
+  }
+  .hang__shadow {
+    position: absolute;
+    left: 14%;
+    right: 8%;
+    bottom: -18px;
+    height: 22px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(28 22 18 / 0.28), transparent);
+    filter: blur(4px);
+    z-index: -1;
+  }
+
+  /* ---------- annotation ---------- */
+  .hero__note {
+    position: absolute;
+    left: -42%;
+    top: 46%;
+    margin: 0;
+    font-size: 1.75rem;
+    rotate: -4deg;
+    z-index: 4;
+  }
+  .hero__arrow {
+    position: absolute;
+    width: 68px;
+    left: 86%;
+    top: -24px;
+    rotate: 168deg;
+    overflow: visible;
+  }
+  .hero__arrow path {
+    fill: none;
+    stroke: var(--plum-ink);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* ---------- rotating seal ---------- */
+  .seal {
+    position: absolute;
+    left: -38px;
+    bottom: -40px;
+    width: 128px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--plum-ink);
+    color: var(--chalk);
+    display: grid;
+    place-items: center;
+    z-index: 3;
+  }
+  .seal svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    animation: seal-spin 30s linear infinite;
+  }
+  .seal:hover svg { animation-play-state: paused; }
+  .seal text {
+    fill: currentColor;
+    font: 650 15px var(--f-body);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .seal__mid {
+    font: italic 600 2.4rem/1 var(--f-display);
+    color: var(--mima-orange);
+  }
+  @keyframes seal-spin {
+    to { rotate: 360deg; }
+  }
+
+  /* ---------- copy ---------- */
+  .hero__copy {
+    grid-area: copy;
+    margin-top: 72px;
+    max-width: 34rem;
+  }
+  .hero__sub {
+    font-size: var(--step-1);
+    line-height: 1.45;
+    color: var(--plum-ink);
+  }
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 22px 40px;
+    margin-top: 30px;
+  }
+  .hero__link {
+    font-weight: 650;
+    font-size: 1.1rem;
+  }
+  .hero__phone {
+    display: grid;
+    gap: 6px;
+    text-decoration: none;
+    font: 500 clamp(2rem, 1.5rem + 2vw, 3.2rem) / 1 var(--f-display);
+    letter-spacing: -0.02em;
+    color: var(--plum-ink);
+  }
+  .hero__phone .eyebrow { color: var(--plum-soft); }
+
+  .hero__rule {
+    position: absolute;
+    left: var(--gutter);
+    right: 0;
+    bottom: 0;
+  }
+
+  .fur-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+
+  /* ---------- desktop ---------- */
+  @media (min-width: 900px) {
+    .hero {
+      min-height: 100svh;
+      padding-bottom: 120px;
+    }
+    .hero__grid {
+      grid-template-areas:
+        'title title title title title title tag tag tag tag tag tag'
+        'copy copy copy copy copy copy tag tag tag tag tag tag';
+      grid-template-rows: auto 1fr;
+    }
+    .hero__title { max-width: none; padding-top: 2vh; }
+    .hero__tagcol {
+      margin-top: 0;
+      margin-left: -80px;
+      width: min(100%, 460px);
+      justify-self: start;
+    }
+    .hero__copy { margin-top: 48px; }
+    .hero__note {
+      left: calc(100% + 22px);
+      top: 58%;
+      font-size: 2rem;
+      rotate: 4deg;
+      white-space: nowrap;
+    }
+    .hero__arrow {
+      left: -30px;
+      top: -70px;
+      width: 60px;
+      rotate: 40deg;
+    }
+    .seal {
+      left: -64px;
+      bottom: 56px;
+      width: 148px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .hero__rule { left: calc(var(--gutter) + var(--ruler-w)); }
+  }
+
+  @media (max-width: 899px) {
+    .hero__title { font-size: clamp(3.6rem, 17vw, 6rem); }
+    .hero__note {
+      left: auto;
+      right: 0;
+      top: auto;
+      bottom: -70px;
+      font-size: 1.65rem;
+      rotate: 3deg;
+      text-align: right;
+    }
+    .hero__arrow {
+      left: -44px;
+      top: -36px;
+      width: 46px;
+      rotate: 40deg;
+    }
+    .hero__copy { margin-top: 110px; }
+  }
+</style>
+
+<script>
+  import { gsap, onPage, prefersReduced, isDesktop, isFinePointer, EASE } from '../scripts/motion';
+
+  onPage(() => {
+    const hero = document.querySelector<HTMLElement>('.hero');
+    if (!hero) return;
+    const words = Array.from(hero.querySelectorAll<HTMLElement>('.w'));
+    // the tag photo is painted straight away (it's the LCP element); it only drops and sways
+    const others = Array.from(hero.querySelectorAll<HTMLElement>('[data-in]:not(.hero__title)'));
+    const hang = hero.querySelector<HTMLElement>('[data-hang]')!;
+    const defs = hero.querySelector<SVGSVGElement>('[data-fur-defs]');
+    const reduced = prefersReduced();
+    const fur = !reduced && isDesktop();
+
+    let removeMove: (() => void) | null = null;
+    const ctx = gsap.context(() => {});
+
+    const play = () =>
+      ctx.add(() => {
+        gsap.set([...words, ...others], { opacity: 0 });
+        hero.classList.add('is-ready');
+
+        if (reduced) {
+          gsap.to([...words, ...others], { opacity: 1, duration: 0.6, stagger: 0.03 });
+          return;
+        }
+
+        const tl = gsap.timeline({ defaults: { ease: EASE } });
+
+        // 1) fluff to fresh
+        if (fur && defs) {
+          hero.classList.add('is-fur');
+          words.forEach((w, i) => {
+            const turb = defs.querySelector(`#fur-${i} feTurbulence`);
+            const disp = defs.querySelector(`#fur-${i} feDisplacementMap`);
+            const at = i * 0.07;
+            tl.to(w, { opacity: 1, duration: 0.35, ease: 'power1.out' }, at);
+            tl.fromTo(turb, { attr: { baseFrequency: 0.04 } }, { attr: { baseFrequency: 0.002 }, duration: 0.85, ease: 'power2.out' }, at);
+            tl.fromTo(disp, { attr: { scale: 22 } }, { attr: { scale: 0 }, duration: 0.85, ease: 'power2.out' }, at);
+          });
+          tl.add(() => {
+            hero.classList.remove('is-fur');
+            defs.remove();
+          });
+        } else {
+          tl.fromTo(words, { opacity: 0, yPercent: 30 }, { opacity: 1, yPercent: 0, duration: 0.8, stagger: 0.05 }, 0);
+        }
+
+        // 2) tag drops on its string and settles with a small overshoot
+        tl.fromTo(hang, { y: -60, rotation: -4 }, { y: 0, rotation: 0, duration: 1.2, ease: 'elastic.out(1, 0.55)' }, 0.25);
+        tl.to(others, { opacity: 1, duration: 0.7, stagger: 0.12 }, 0.7);
+
+        // 3) sway: mouse-x driven on desktop, one idle sway on touch
+        if (isFinePointer()) {
+          const rot = gsap.quickTo(hang, 'rotation', { duration: 1.4, ease: 'elastic.out(1, 0.35)' });
+          const move = (e: PointerEvent) => rot(((e.clientX / window.innerWidth) - 0.5) * 6);
+          window.addEventListener('pointermove', move, { passive: true });
+          removeMove = () => window.removeEventListener('pointermove', move);
+        } else {
+          tl.to(hang, { keyframes: { rotation: [0, 3, -2, 1, 0] }, duration: 2.4, ease: 'sine.inOut' }, 1.3);
+        }
+      });
+
+    const html = document.documentElement;
+    let waiting = false;
+    if (html.dataset.revealed === '1' || !html.classList.contains('comb-on')) {
+      play();
+    } else {
+      waiting = true;
+      document.addEventListener('mima:revealed', play, { once: true });
+    }
+
+    return () => {
+      if (waiting) document.removeEventListener('mima:revealed', play);
+      removeMove?.();
+      ctx.revert();
+    };
+  });
+</script>

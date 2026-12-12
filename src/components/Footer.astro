@@ -1,0 +1,149 @@
+---
+import { site, nav } from '../data/site';
+const { home = '' } = Astro.props as { home?: string };
+const year = new Date().getFullYear();
+---
+
+<footer class="foot" data-section="Find us">
+  <span class="foot__teeth" aria-hidden="true"></span>
+  <div class="foot__top wrap">
+    <nav aria-label="Footer">
+      <ul class="foot__nav">
+        {
+          nav.map((n) => (
+            <li>
+              <a class="ink-link" href={`${home}${n.href}`}>
+                {n.label}
+              </a>
+            </li>
+          ))
+        }
+        <li><a class="ink-link" href={`${home}#book`}>Book</a></li>
+      </ul>
+    </nav>
+    <div class="foot__contact">
+      <a class="foot__phone num" href={`tel:${site.phone.tel}`} data-cursor="Call">{site.phone.display}</a>
+      <a class="ink-link ink-link--always" href={`mailto:${site.email}`}>{site.email}</a>
+      <p>{site.address.street}, {site.address.suburb} {site.address.state} {site.address.postcode}</p>
+      <p class="foot__social">
+        <a class="ink-link" href={site.social.instagram.url} target="_blank" rel="noopener">Instagram</a>
+        <a class="ink-link" href={site.social.facebook.url} target="_blank" rel="noopener">Facebook</a>
+      </p>
+    </div>
+    <p class="foot__copy">© {year} {site.name} · Women-owned, on Port Road</p>
+    {site.acknowledgementOfCountry && <p class="foot__ack">{site.acknowledgementOfCountry}</p>}
+  </div>
+  <div class="foot__mark" aria-hidden="true">
+    <span data-foot-word>mima's</span>
+  </div>
+</footer>
+
+<style>
+  .foot {
+    position: relative;
+    background: var(--mima-orange);
+    color: var(--plum-ink);
+    overflow: hidden;
+    padding-top: 70px;
+    padding-bottom: calc(58px + env(safe-area-inset-bottom));
+  }
+  /* comb teeth as the top edge */
+  .foot__teeth {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 46px;
+    background: repeating-linear-gradient(90deg, var(--biscuit) 0 9px, transparent 9px 30px);
+  }
+  .foot__teeth::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 10px;
+    background: var(--biscuit);
+  }
+
+  .foot__top {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    gap: 36px;
+    padding-top: 30px;
+  }
+  .foot__nav {
+    list-style: none;
+    display: grid;
+    gap: 4px;
+    font: 500 clamp(1.6rem, 1.2rem + 1.4vw, 2.4rem) / 1.2 var(--f-display);
+    letter-spacing: -0.02em;
+  }
+  .foot__nav a { text-decoration: none; }
+  .foot__contact {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    font-weight: 500;
+  }
+  .foot__phone {
+    font: 500 clamp(2rem, 1.4rem + 2vw, 3.2rem) / 1 var(--f-display);
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    margin-bottom: 6px;
+  }
+  .foot__social { display: flex; gap: 18px; }
+  .foot__copy,
+  .foot__ack { font-size: 0.9rem; font-weight: 500; }
+
+  .foot__mark {
+    position: relative;
+    height: clamp(120px, 24vw, 380px);
+    margin-top: 40px;
+    overflow: hidden;
+  }
+  .foot__mark span {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    translate: -50% 0;
+    display: block;
+    font: italic 600 clamp(9rem, 38vw, 40rem) / 0.8 var(--f-display);
+    letter-spacing: -0.05em;
+    white-space: nowrap;
+    color: var(--plum-ink);
+    will-change: transform;
+  }
+  .foot :focus-visible { outline-color: var(--plum-ink); box-shadow: 0 0 0 3px var(--mima-orange); }
+
+  @media (min-width: 900px) {
+    .foot { padding-bottom: 0; }
+    .foot__top {
+      grid-template-columns: 1fr 1fr 1fr;
+      align-items: start;
+    }
+    .foot__copy { align-self: end; justify-self: end; text-align: right; }
+  }
+</style>
+
+<script>
+  import { gsap, onPage, prefersReduced, loadScrollTrigger } from '../scripts/motion';
+
+  onPage(async () => {
+    const word = document.querySelector<HTMLElement>('[data-foot-word]');
+    if (!word || prefersReduced()) return;
+    await loadScrollTrigger();
+    // the cropped wordmark rises 40px as you reach the end
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        word,
+        { y: 40 },
+        {
+          y: 0,
+          ease: 'none',
+          scrollTrigger: { trigger: word.parentElement, start: 'top bottom', end: 'bottom bottom', scrub: 0.5 },
+        },
+      );
+    });
+    return () => ctx.revert();
+  });
+</script>

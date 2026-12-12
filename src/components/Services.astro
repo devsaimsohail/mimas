@@ -1,0 +1,489 @@
+---
+import { services } from '../data/services';
+
+// hand-placed: different string lengths and angles, not a grid
+const hang = [
+  { drop: 54, tilt: -2.5, tone: 'chalk' },
+  { drop: 132, tilt: 2, tone: 'bath' },
+  { drop: 80, tilt: -1.2, tone: 'apricot' },
+  { drop: 170, tilt: 3, tone: 'chalk' },
+];
+const quote = (v: string | null) => v ?? 'Call for a quote';
+---
+
+<section class="services" id="services" data-section="Services" aria-labelledby="services-title">
+  <div class="services__head wrap">
+    <h2 id="services-title" class="services__title">Four ways to look after <em>a&nbsp;coat.</em></h2>
+    <p class="services__note hand" aria-hidden="true">tap a tag ↓</p>
+  </div>
+
+  <div class="line" aria-hidden="true">
+    <svg viewBox="0 0 1000 40" preserveAspectRatio="none"><path d="M0 6 Q 500 34 1000 6" vector-effect="non-scaling-stroke"></path></svg>
+  </div>
+
+  <ul class="tags" role="list">
+    {
+      services.map((s, i) => (
+        <li class:list={['stag', `stag--${hang[i].tone}`]} style={`--drop:${hang[i].drop}px; --tilt:${hang[i].tilt}deg`} data-stag>
+          <span class="stag__cord" aria-hidden="true" />
+          <button class="stag__tag" type="button" aria-haspopup="dialog" aria-controls={`drawer-${s.id}`} data-cursor="Open" data-open={s.id}>
+            <svg class="stag__stitch" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M22 5 H78 L95 21 V135 H5 V21 Z" vector-effect="non-scaling-stroke" />
+            </svg>
+            <span class="stag__eyelet" aria-hidden="true" />
+            <span class="stag__num" aria-hidden="true">{s.numeral}</span>
+            <span class="stag__name">{s.name}</span>
+            <span class="stag__line">{s.line}</span>
+            <span class="stag__cue">
+              see what's included <span aria-hidden="true">→</span>
+            </span>
+          </button>
+          <span class="stag__shadow" aria-hidden="true" />
+        </li>
+      ))
+    }
+  </ul>
+
+  {
+    services.map((s, i) => (
+      <dialog class:list={['drawer', `drawer--${hang[i].tone}`]} id={`drawer-${s.id}`} aria-labelledby={`drawer-${s.id}-title`} data-drawer>
+        <div class="drawer__inner">
+          <div class="drawer__top">
+            <span class="drawer__num" aria-hidden="true">{s.numeral}</span>
+            <button class="drawer__close" type="button" data-close>
+              Close
+            </button>
+          </div>
+          <h3 class="drawer__title" id={`drawer-${s.id}-title`}>
+            {s.name}
+          </h3>
+          <p class="drawer__body">
+            {s.body} {s.confirm && <span class="confirm">CONFIRM {s.confirm}</span>}
+          </p>
+          {s.included.length > 0 && (
+            <>
+              <p class="eyebrow drawer__eyebrow">What's included</p>
+              <ul class="drawer__list">
+                {s.included.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            </>
+          )}
+          <dl class="drawer__meta">
+            <div>
+              <dt>Price</dt>
+              <dd>{quote(s.price)}</dd>
+            </div>
+            <div>
+              <dt>Time</dt>
+              <dd>{s.duration ?? 'Depends on the coat'}</dd>
+            </div>
+          </dl>
+          <button class="drawer__book" type="button" data-book-service={s.id}>
+            Book this <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </dialog>
+    ))
+  }
+</section>
+
+<style>
+  .services {
+    position: relative;
+    padding-top: 96px;
+    padding-bottom: 180px;
+    background: var(--biscuit);
+  }
+  .services__head {
+    position: relative;
+    z-index: 2;
+  }
+  .services__title {
+    font-size: var(--step-4);
+    max-width: 8.5ch;
+  }
+  .services__title em {
+    color: var(--mima-orange);
+    font-weight: 520;
+  }
+  .services__note {
+    font-size: 1.7rem;
+    rotate: -3deg;
+    margin-top: 12px;
+    margin-left: 4px;
+  }
+
+  .line {
+    position: relative;
+    height: 40px;
+    margin-top: 40px;
+  }
+  .line svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .line path {
+    fill: none;
+    stroke: var(--charcoal);
+    stroke-width: 1.5;
+  }
+
+  /* mobile: one string, swipe along it */
+  .tags {
+    list-style: none;
+    display: flex;
+    gap: 18px;
+    margin: -22px 0 0;
+    padding: 0 var(--gutter) 48px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+    align-items: flex-start;
+  }
+  .tags::-webkit-scrollbar { display: none; }
+
+  .stag {
+    position: relative;
+    flex: 0 0 min(66vw, 250px);
+    scroll-snap-align: start;
+    padding-top: var(--drop);
+    transform-origin: 50% 0;
+    rotate: var(--tilt);
+  }
+  .stag__cord {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    height: calc(var(--drop) + 34px);
+    width: 1.5px;
+    background: var(--charcoal);
+    translate: -50% 0;
+  }
+  .stag__tag {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    min-height: 330px;
+    padding: 76px 26px 26px;
+    border: 0;
+    text-align: left;
+    color: var(--plum-ink);
+    background: var(--tag-bg, var(--chalk));
+    clip-path: polygon(22% 0, 78% 0, 100% 12%, 100% 100%, 0 100%, 0 12%);
+    transition: translate 0.35s var(--ease-out);
+  }
+  .stag--bath { --tag-bg: var(--bath-blue); }
+  .stag--apricot { --tag-bg: var(--apricot); }
+  .stag__tag:hover,
+  .stag__tag:focus-visible { translate: 0 -8px; }
+  .stag__tag:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+  .stag__tag:focus-visible .stag__stitch path {
+    stroke: var(--plum-ink);
+    stroke-width: 2.4;
+    stroke-dasharray: none;
+  }
+
+  .stag__stitch {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .stag__stitch path {
+    fill: none;
+    stroke: var(--plum-ink);
+    stroke-width: 1.3;
+    stroke-dasharray: 6 4.5;
+    opacity: 0.55;
+  }
+  .stag__eyelet {
+    position: absolute;
+    left: 50%;
+    top: 22px;
+    width: 18px;
+    height: 18px;
+    translate: -50% 0;
+    border-radius: 50%;
+    background: var(--biscuit);
+    box-shadow:
+      0 0 0 3.5px var(--charcoal),
+      inset 0 2px 3px rgb(28 22 18 / 0.3);
+  }
+  .stag__num {
+    font: 400 5.4rem/0.8 var(--f-display);
+    font-variation-settings: 'SOFT' 100, 'opsz' 144;
+    letter-spacing: -0.04em;
+    color: var(--plum-ink);
+  }
+  .stag__name {
+    margin-top: 18px;
+    font: 600 1.6rem/1 var(--f-display);
+    letter-spacing: -0.02em;
+  }
+  .stag__line {
+    margin-top: 10px;
+    font-size: 0.98rem;
+    line-height: 1.4;
+    color: var(--plum-soft);
+  }
+  .stag__cue {
+    margin-top: auto;
+    padding-top: 22px;
+    font-size: 0.76rem;
+    font-weight: 650;
+    white-space: nowrap;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .stag__shadow {
+    position: absolute;
+    left: 12%;
+    right: 12%;
+    bottom: -16px;
+    height: 18px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(28 22 18 / 0.22), transparent);
+    filter: blur(3px);
+    z-index: -1;
+  }
+
+  @media (min-width: 900px) {
+    .services { padding-top: 120px; }
+    .services__head {
+      position: absolute;
+      left: 0;
+      top: 250px;
+      width: 31%;
+    }
+    .services__title { font-size: clamp(3rem, 1rem + 4vw, 5.6rem); }
+    .services__note { margin-top: 28px; margin-left: 30%; }
+    .line { margin-top: 0; }
+    .tags {
+      overflow: visible;
+      justify-content: flex-end;
+      gap: clamp(14px, 1.6vw, 28px);
+      padding-inline: 0 calc(var(--gutter) + 1vw);
+      padding-left: 30%;
+    }
+    .stag { flex: 0 1 240px; }
+    .stag__tag { min-height: 360px; padding-inline: 22px; }
+  }
+  @media (min-width: 1024px) {
+    .services__head { padding-left: calc(var(--gutter) + var(--ruler-w)); }
+  }
+
+  /* ---------- drawer ---------- */
+  .drawer {
+    margin: 0 0 0 auto;
+    width: min(520px, 100vw);
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: none;
+    padding: 0;
+    border: 0;
+    background: var(--drawer-bg, var(--chalk));
+    color: var(--plum-ink);
+    translate: 100% 0;
+    transition: translate 0.55s var(--ease-out), overlay 0.55s allow-discrete, display 0.55s allow-discrete;
+  }
+  .drawer[open] { translate: 0 0; }
+  @starting-style {
+    .drawer[open] { translate: 100% 0; }
+  }
+  .drawer::backdrop {
+    background: rgb(28 22 18 / 0.45);
+    opacity: 0;
+    transition: opacity 0.4s, overlay 0.4s allow-discrete, display 0.4s allow-discrete;
+  }
+  .drawer[open]::backdrop { opacity: 1; }
+  @starting-style {
+    .drawer[open]::backdrop { opacity: 0; }
+  }
+  .drawer--bath { --drawer-bg: var(--bath-blue); }
+  .drawer__inner {
+    position: relative;
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 28px clamp(24px, 5vw, 48px) calc(36px + env(safe-area-inset-bottom));
+  }
+  .drawer__inner::before {
+    /* stitched inner border */
+    content: '';
+    position: absolute;
+    inset: 12px;
+    border: 1.4px dashed var(--hairline-strong);
+    pointer-events: none;
+  }
+  .drawer__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .drawer__num {
+    font: 400 7rem/0.8 var(--f-display);
+    font-variation-settings: 'SOFT' 100, 'opsz' 144;
+    letter-spacing: -0.04em;
+    -webkit-text-stroke: 1.4px var(--plum-ink);
+    color: transparent;
+  }
+  .drawer__close {
+    border: 0;
+    background: none;
+    padding: 10px 0 10px 10px;
+    font: 650 0.8rem/1 var(--f-body);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .drawer__title {
+    margin-top: 28px;
+    font-size: clamp(2.4rem, 2rem + 2vw, 3.6rem);
+  }
+  .drawer__body {
+    margin-top: 20px;
+    font-size: 1.12rem;
+  }
+  .drawer__eyebrow { margin-top: 30px; }
+  .drawer__list {
+    list-style: none;
+    margin-top: 12px;
+    border-top: 1px solid var(--hairline);
+  }
+  .drawer__list li {
+    position: relative;
+    padding: 11px 0 11px 30px;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .drawer__list li::before {
+    /* a single ruler tick */
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 50%;
+    width: 16px;
+    height: 1.5px;
+    background: var(--plum-ink);
+  }
+  .drawer__meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: auto 0 0;
+    padding-top: 32px;
+  }
+  .drawer__meta dt {
+    font-size: 0.78rem;
+    font-weight: 650;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--plum-soft);
+  }
+  .drawer__meta dd {
+    margin: 4px 0 0;
+    font: 500 1.4rem/1.1 var(--f-display);
+  }
+  .drawer__book {
+    margin-top: 26px;
+    padding: 16px 24px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--plum-ink);
+    color: var(--chalk);
+    font-weight: 650;
+    font-size: 1.05rem;
+    transition: background-color 0.3s, color 0.3s;
+  }
+  .drawer__book:hover {
+    background: var(--mima-orange);
+    color: var(--plum-ink);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .drawer,
+    .drawer::backdrop { transition: none; }
+  }
+</style>
+
+<script>
+  import { gsap, onPage, prefersReduced } from '../scripts/motion';
+  import { getLenis } from '../scripts/lenis';
+
+  onPage(() => {
+    const section = document.querySelector<HTMLElement>('.services');
+    if (!section) return;
+    const tags = Array.from(section.querySelectorAll<HTMLElement>('[data-stag]'));
+    const drawers = Array.from(section.querySelectorAll<HTMLDialogElement>('[data-drawer]'));
+    const offs: (() => void)[] = [];
+    const on = <K extends keyof HTMLElementEventMap>(el: HTMLElement, ev: K, fn: (e: HTMLElementEventMap[K]) => void) => {
+      el.addEventListener(ev, fn as EventListener);
+      offs.push(() => el.removeEventListener(ev, fn as EventListener));
+    };
+
+    // swing on the string: elastic ±6°
+    if (!prefersReduced()) {
+      tags.forEach((li) => {
+        const tilt = parseFloat(getComputedStyle(li).getPropertyValue('--tilt')) || 0;
+        li.style.rotate = '0deg'; // hand the tilt from CSS over to GSAP's transform
+        gsap.set(li, { rotation: tilt });
+        const swing = () => {
+          gsap.killTweensOf(li, 'rotation');
+          gsap.timeline()
+            .to(li, { rotation: tilt + 6, duration: 0.16, ease: 'power2.out' })
+            .to(li, { rotation: tilt, duration: 1.3, ease: 'elastic.out(1.1, 0.28)' });
+        };
+        const btn = li.querySelector<HTMLElement>('button')!;
+        on(btn, 'pointerenter', swing);
+        on(btn, 'focus', swing);
+      });
+    }
+
+    // drawers
+    const openDrawer = (id: string) => {
+      const d = section.querySelector<HTMLDialogElement>(`#drawer-${id}`);
+      if (!d) return;
+      d.showModal();
+      getLenis()?.stop();
+    };
+    section.querySelectorAll<HTMLElement>('[data-open]').forEach((b) => on(b, 'click', () => openDrawer(b.dataset.open!)));
+
+    drawers.forEach((d) => {
+      const onClose = () => getLenis()?.start();
+      d.addEventListener('close', onClose);
+      offs.push(() => d.removeEventListener('close', onClose));
+      on(d as unknown as HTMLElement, 'click', (e) => {
+        if (e.target === d) d.close(); // backdrop
+      });
+      d.querySelector<HTMLElement>('[data-close]')!.addEventListener('click', () => d.close());
+      const book = d.querySelector<HTMLElement>('[data-book-service]')!;
+      on(book, 'click', () => {
+        d.close();
+        document.dispatchEvent(new CustomEvent('mima:preselect', { detail: book.dataset.bookService }));
+        const target = document.getElementById('book');
+        const lenis = getLenis();
+        if (target) {
+          if (lenis) {
+            lenis.start();
+            lenis.scrollTo(target, { offset: -72, duration: 1.4 });
+          } else target.scrollIntoView();
+        }
+      });
+    });
+
+    return () => {
+      offs.forEach((f) => f());
+      drawers.forEach((d) => d.open && d.close());
+      gsap.killTweensOf(tags);
+    };
+  });
+</script>

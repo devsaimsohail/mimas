@@ -1,0 +1,222 @@
+---
+// Signature moment 4: a fixed tape measure. Vertical on the left (desktop),
+// horizontal along the bottom on smaller screens. Ticks get finer near the marker.
+const TICKS = 160; // half-centimetre steps; every other one is a "fine" tick
+---
+
+<div class="tape" data-tape aria-hidden="true">
+  <div class="tape__ticks" data-tape-ticks>
+    {
+      Array.from({ length: TICKS + 1 }).map((_, i) => (
+        <span class:list={['t', { 't--cm': i % 2 === 0, 't--5': i % 10 === 0, 't--fine': i % 2 === 1 }]} style={`--p:${i / TICKS}`}>
+          {i % 20 === 0 && i > 0 && i < TICKS && <b>{i / 2}</b>}
+        </span>
+      ))
+    }
+  </div>
+  <div class="tape__marker" data-tape-marker>
+    <span class="tape__label" data-tape-label>Hello</span>
+  </div>
+</div>
+
+<style>
+  .tape {
+    position: fixed;
+    z-index: 700;
+    pointer-events: none;
+    color: var(--plum-ink);
+    --len: 100%;
+  }
+  .tape__ticks { position: absolute; inset: 0; }
+  .t {
+    position: absolute;
+    background: currentColor;
+    will-change: transform;
+  }
+  .t b {
+    position: absolute;
+    font: 600 9px/1 var(--f-body);
+    font-variant-numeric: tabular-nums;
+    opacity: 0.7;
+  }
+  .t--fine { opacity: 0; }
+  .tape__marker { position: absolute; will-change: transform; }
+  .tape__label {
+    position: absolute;
+    white-space: nowrap;
+    font: 650 0.7rem/1 var(--f-body);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 6px 9px;
+    border-radius: 999px;
+    background: var(--plum-ink);
+    color: var(--chalk);
+  }
+
+  /* ---------- horizontal (mobile / tablet) ---------- */
+  .tape {
+    left: 0;
+    right: 0;
+    bottom: calc(58px + env(safe-area-inset-bottom));
+    height: 16px;
+    background: rgb(244 235 221 / 0.94);
+    border-top: 1px solid var(--hairline);
+  }
+  .t {
+    top: 0;
+    left: calc(var(--p) * 100%);
+    width: 1px;
+    height: 5px;
+    transform-origin: top;
+  }
+  .t--cm { height: 6px; }
+  .t--5 { height: 10px; }
+  .t b { display: none; }
+  .tape__marker {
+    top: -1px;
+    left: 0;
+    width: 2px;
+    height: 17px;
+    background: var(--mima-orange);
+  }
+  .tape__label { display: none; }
+
+  @media (min-width: 768px) {
+    .tape { bottom: 0; }
+  }
+
+  /* ---------- vertical (desktop) ---------- */
+  @media (min-width: 1024px) {
+    .tape {
+      top: 0;
+      bottom: 0;
+      left: 0;
+      right: auto;
+      width: var(--ruler-w);
+      height: auto;
+      background: var(--biscuit);
+      border-top: 0;
+      border-right: 1px solid var(--hairline);
+    }
+    .tape__ticks { inset: 76px 0 18px; }
+    .t {
+      left: auto;
+      right: 0;
+      top: calc(var(--p) * 100%);
+      width: 7px;
+      height: 1px;
+      transform-origin: right;
+    }
+    .t--cm { width: 9px; }
+    .t--5 { width: 16px; }
+    .t b {
+      display: block;
+      right: 19px;
+      top: -4px;
+    }
+    .tape__marker {
+      top: 76px;
+      left: 0;
+      right: 0;
+      width: auto;
+      height: 2px;
+      background: var(--plum-ink);
+    }
+    .tape__marker::after {
+      content: '';
+      position: absolute;
+      right: -1px;
+      top: -5px;
+      border: 6px solid transparent;
+      border-right-color: var(--mima-orange);
+      border-left: 0;
+    }
+    .tape__label {
+      display: block;
+      left: calc(100% + 10px);
+      top: -11px;
+    }
+  }
+
+  @media print {
+    .tape { display: none; }
+  }
+</style>
+
+<script>
+  import { onPage } from '../scripts/motion';
+
+  onPage(() => {
+    const tape = document.querySelector<HTMLElement>('[data-tape]');
+    if (!tape) return;
+    const ticksBox = tape.querySelector<HTMLElement>('[data-tape-ticks]')!;
+    const ticks = Array.from(ticksBox.querySelectorAll<HTMLElement>('.t'));
+    const fine = ticks.map((t) => t.classList.contains('t--fine'));
+    const pos = ticks.map((t) => parseFloat(t.style.getPropertyValue('--p')));
+    const marker = tape.querySelector<HTMLElement>('[data-tape-marker]')!;
+    const label = tape.querySelector<HTMLElement>('[data-tape-label]')!;
+    const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-section]'));
+    const vertical = window.matchMedia('(min-width: 1024px)');
+
+    let raf = 0;
+    let len = 0;
+    let lastLabel = '';
+
+    const measure = () => {
+      const r = ticksBox.getBoundingClientRect();
+      len = vertical.matches ? r.height : r.width;
+    };
+
+    const update = () => {
+      raf = 0;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      const at = p * len;
+      marker.style.transform = vertical.matches ? `translate3d(0, ${at}px, 0)` : `translate3d(${at}px, 0, 0)`;
+
+      // magnifier: ticks near the marker grow, and the fine ticks appear
+      const reach = vertical.matches ? 110 : 60;
+      for (let i = 0; i < ticks.length; i++) {
+        const d = Math.abs(pos[i] * len - at);
+        const k = d < reach ? 1 - d / reach : 0;
+        const ease = k * k * (3 - 2 * k);
+        const s = 1 + ease * (vertical.matches ? 1.4 : 0.8);
+        ticks[i].style.transform = vertical.matches ? `scaleX(${s})` : `scaleY(${s})`;
+        if (fine[i]) ticks[i].style.opacity = String(ease * 0.9);
+      }
+
+      // which section are we in?
+      const line = window.innerHeight * 0.4;
+      let current = sections[0];
+      for (const s of sections) {
+        if (s.getBoundingClientRect().top <= line) current = s;
+      }
+      const name = current?.dataset.section ?? '';
+      if (name !== lastLabel) {
+        lastLabel = name;
+        label.textContent = name;
+      }
+    };
+
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    const onResize = () => {
+      measure();
+      onScroll();
+    };
+
+    measure();
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize);
+    vertical.addEventListener('change', onResize);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
+      vertical.removeEventListener('change', onResize);
+    };
+  });
+</script>

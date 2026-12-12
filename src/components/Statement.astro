@@ -1,0 +1,215 @@
+---
+import { site } from '../data/site';
+
+const copy =
+  "Mima's is a small, friendly salon on Port Road where every dog gets time, patience and a cut that suits them. Nervous first-timers, fluffy Cavoodles, big happy Labradors. We take our time, and they leave soft, clean and very pleased with themselves.";
+// Split at build time: no SplitText download and no layout shift.
+const words = copy.split(' ');
+
+const proof = [
+  { value: site.proof.googleRating, decimals: 1, suffix: '★', label: 'Google rating' },
+  { value: site.proof.googleReviews, decimals: 0, suffix: '', label: 'Google reviews' },
+  { value: site.proof.facebookRecommend, decimals: 0, suffix: '%', label: `recommend on Facebook (${site.proof.facebookReviews} reviews)` },
+];
+---
+
+<section class="statement wrap" data-section="Hello" aria-label="About Mima's">
+  <p class="statement__text" data-soft>
+    {
+      words.map((w) => (
+        <>
+          <span class="sw">{w}</span>{' '}
+        </>
+      ))
+    }
+  </p>
+
+  <p class="statement__margin hand" aria-hidden="true">every coat is different.<br />so is every dog.</p>
+
+  <dl class="proof">
+    {
+      proof.map((p) => (
+        <div class="proof__item">
+          <dt class="proof__label">{p.label}</dt>
+          <dd class="proof__value num">
+            <span data-count={p.value} data-decimals={p.decimals}>
+              {p.value.toFixed(p.decimals)}
+            </span>
+            {p.suffix && <span class="proof__suffix">{p.suffix}</span>}
+          </dd>
+        </div>
+      ))
+    }
+    <div class="proof__item proof__item--word">
+      <dt class="sr-only">Ownership</dt>
+      <dd class="proof__value proof__value--word">Women-owned</dd>
+    </div>
+  </dl>
+</section>
+
+<style>
+  .statement {
+    position: relative;
+    padding-top: 128px;
+    padding-bottom: 72px;
+  }
+  .statement__text {
+    font-family: var(--f-display);
+    font-size: clamp(1.9rem, 1.1rem + 3.4vw, 4.6rem);
+    line-height: 1.08;
+    letter-spacing: -0.022em;
+    max-width: 22ch;
+    margin-left: auto;
+    margin-right: 4vw;
+    text-wrap: pretty;
+    color: var(--plum-ink);
+  }
+  .sw {
+    --s: 0;
+    --w: 560;
+    font-weight: var(--w);
+    font-variation-settings: 'SOFT' var(--s), 'opsz' 144;
+  }
+  :global(html.js) .statement__text.is-armed .sw {
+    --s: 100;
+    --w: 300;
+  }
+
+  .statement__margin {
+    position: absolute;
+    left: var(--gutter);
+    top: 140px;
+    font-size: 1.9rem;
+    rotate: -3deg;
+    max-width: 9em;
+  }
+
+  .proof {
+    margin: 104px 0 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-block: 1px solid var(--hairline-strong);
+    position: relative;
+  }
+  .proof::before,
+  .proof::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 10px;
+    background: var(--ticks-x);
+    --tick: var(--hairline-strong);
+  }
+  .proof::before { top: 0; }
+  .proof::after { bottom: 0; transform: scaleY(-1); }
+  .proof__item {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 6px;
+    padding: 30px 18px 28px 0;
+  }
+  .proof__item + .proof__item { padding-left: 18px; border-left: 1px solid var(--hairline); }
+  .proof__item:nth-child(3) { border-left: 0; padding-left: 0; border-top: 1px solid var(--hairline); }
+  .proof__item:nth-child(4) { border-top: 1px solid var(--hairline); }
+  .proof__label {
+    font-size: 0.9rem;
+    color: var(--plum-soft);
+    max-width: 14em;
+  }
+  .proof__value {
+    margin: 0;
+    font: 500 clamp(2.6rem, 2rem + 2.4vw, 4.4rem) / 0.95 var(--f-display);
+    letter-spacing: -0.03em;
+    color: var(--plum-ink);
+  }
+  .proof__suffix {
+    font-size: 0.55em;
+    margin-left: 2px;
+    color: var(--plum-ink);
+    vertical-align: 0.5em;
+  }
+  .proof__value--word {
+    font-style: italic;
+    font-size: clamp(2rem, 1.4rem + 2vw, 3.4rem);
+    color: var(--mima-orange);
+    font-weight: 600;
+  }
+  .proof__item--word { justify-content: center; }
+
+  @media (min-width: 900px) {
+    .statement { padding-top: 180px; padding-bottom: 150px; }
+    .statement__margin { top: 200px; left: calc(var(--gutter) + var(--ruler-w) + 2vw); }
+    .proof {
+      grid-template-columns: 1fr 1fr 1.3fr 1.2fr;
+      margin-left: 18%;
+    }
+    .proof__item:nth-child(n) {
+      border-top: 0;
+      padding-left: 22px;
+      border-left: 1px solid var(--hairline);
+    }
+    .proof__item:first-child { border-left: 0; padding-left: 0; }
+  }
+  @media (max-width: 899px) {
+    .statement__margin { position: static; margin-top: 28px; text-align: right; }
+  }
+</style>
+
+<script>
+  import { gsap, onPage, prefersReduced, loadScrollTrigger, whenNear } from '../scripts/motion';
+
+  onPage(async () => {
+    const text = document.querySelector<HTMLElement>('[data-soft]');
+    if (!text) return;
+    const counters = Array.from(document.querySelectorAll<HTMLElement>('.statement [data-count]'));
+
+    // numbers count up once (server HTML keeps the real values for no-JS)
+    if (!prefersReduced()) counters.forEach((el) => (el.textContent = (0).toFixed(Number(el.dataset.decimals))));
+    const stopNear = whenNear(
+      document.querySelector('.proof')!,
+      () => {
+        counters.forEach((el) => {
+          const end = Number(el.dataset.count);
+          const dec = Number(el.dataset.decimals);
+          if (prefersReduced()) return;
+          const n = { v: 0 };
+          gsap.to(n, {
+            v: end,
+            duration: 1.4,
+            ease: 'power2.out',
+            onUpdate: () => (el.textContent = n.v.toFixed(dec)),
+          });
+        });
+      },
+      '-10% 0px',
+    );
+
+    if (prefersReduced()) return stopNear;
+
+    // the copy "grooms itself": SOFT 100 → 0 and wght 300 → 600 as each word crosses 60%
+    const ScrollTrigger = await loadScrollTrigger();
+    const words = Array.from(text.querySelectorAll<HTMLElement>('.sw'));
+    text.classList.add('is-armed');
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        words,
+        { '--s': 100, '--w': 300 },
+        {
+          '--s': 0,
+          '--w': 600,
+          ease: 'none',
+          stagger: 0.12,
+          scrollTrigger: { trigger: text, start: 'top 60%', end: 'bottom 60%', scrub: 0.6 },
+        },
+      );
+    });
+    ScrollTrigger.refresh();
+    return () => {
+      stopNear();
+      ctx.revert();
+      text.classList.remove('is-armed');
+    };
+  });
+</script>

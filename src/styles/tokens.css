@@ -1,0 +1,45 @@
+/* Mima's Grooming · design tokens
+   Palette sampled by eye from the current logo + Facebook avatar. [CONFIRM against the official logo file] */
+:root {
+  --biscuit: #f4ebdd;
+  --biscuit-deep: #eadcc6;
+  --mima-orange: #ee7a1c;
+  --plum-ink: #3a1626;
+  --charcoal: #1c1612;
+  --apricot: #f7c79b;
+  --bath-blue: #bcd6da;
+  --chalk: #fffbf3;
+
+  --hairline: rgb(58 22 38 / 0.25);
+  --hairline-strong: rgb(58 22 38 / 0.55);
+  --plum-soft: rgb(58 22 38 / 0.78); /* still > 7:1 on biscuit */
+
+  --f-display: 'Fraunces Variable', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --f-body: 'Schibsted Grotesk Variable', 'Helvetica Neue', Arial, sans-serif;
+  --f-hand: 'Reenie Beanie', 'Bradley Hand', 'Segoe Print', cursive;
+
+  --gutter: clamp(20px, 4vw, 64px);
+  --col-gap: clamp(12px, 2vw, 28px);
+  --ruler-w: 34px;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-swing: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --step--1: 0.875rem;
+  --step-0: clamp(1.0625rem, 1rem + 0.2vw, 1.125rem);
+  --step-1: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+  --step-2: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+  --step-3: clamp(2.25rem, 1.6rem + 2.6vw, 4rem);
+  --step-4: clamp(3rem, 2rem + 4.5vw, 6.5rem);
+  --step-hero: clamp(4rem, 1.4rem + 8.2vw, 11rem);
+
+  /* tape-measure tick pattern, reused for rulers, frames and dividers */
+  --ticks-x:
+    repeating-linear-gradient(90deg, var(--tick, var(--plum-ink)) 0 1px, transparent 1px 100px) 0 0 / 100% 100% no-repeat,
+    repeating-linear-gradient(90deg, var(--tick, var(--plum-ink)) 0 1px, transparent 1px 50px) 0 0 / 100% 62% no-repeat,
+    repeating-linear-gradient(90deg, var(--tick, var(--plum-ink)) 0 1px, transparent 1px 10px) 0 0 / 100% 34% no-repeat;
+  --ticks-y:
+    repeating-linear-gradient(180deg, var(--tick, var(--plum-ink)) 0 1px, transparent 1px 100px) 0 0 / 100% 100% no-repeat,
+    repeating-linear-gradient(180deg, var(--tick, var(--plum-ink)) 0 1px, transparent 1px 50px) 0 0 / 62% 100% no-repeat,
+    repeating-linear-gradient(180deg, var(--tick, var(--plum-ink)) 0 1px, transparent 1px 10px) 0 0 / 34% 100% no-repeat;
+}

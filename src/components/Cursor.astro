@@ -1,0 +1,72 @@
+---
+// Signature moment 10: desktop-only custom cursor. Logic lives in scripts/cursor.ts.
+---
+
+<div class="cursor" data-cursor-root aria-hidden="true" transition:persist="cursor">
+  <span class="cursor-ring"><span class="cursor-label"></span></span>
+  <span class="cursor-dot"></span>
+</div>
+
+<style>
+  .cursor {
+    position: fixed;
+    inset: 0;
+    z-index: 1150;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  .cursor:global(.is-on) { opacity: 1; }
+  .cursor:global(.is-field) { opacity: 0; }
+
+  .cursor-dot,
+  .cursor-ring {
+    position: absolute;
+    left: 0;
+    top: 0;
+    border-radius: 50%;
+    will-change: transform;
+  }
+  .cursor-dot {
+    width: 10px;
+    height: 10px;
+    margin: -5px 0 0 -5px;
+    background: var(--plum-ink);
+    transition: scale 0.25s var(--ease-out);
+  }
+  .cursor-ring {
+    width: 36px;
+    height: 36px;
+    margin: -18px 0 0 -18px;
+    display: grid;
+    place-items: center;
+  }
+  /* ring drawn on a child so its scale never fights GSAP's x/y transform */
+  .cursor-ring::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1.5px solid var(--plum-ink);
+    transition: scale 0.35s var(--ease-out), background-color 0.35s, border-color 0.35s;
+  }
+  .cursor-label {
+    position: relative;
+    font: 650 0.72rem/1 var(--f-body);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--plum-ink);
+    opacity: 0;
+    scale: 0.6;
+    transition: opacity 0.25s, scale 0.35s var(--ease-out);
+  }
+  .cursor:global(.is-label) .cursor-ring::before {
+    scale: 2.3;
+    background: var(--apricot);
+    border-color: var(--plum-ink);
+  }
+  .cursor:global(.is-label) .cursor-label { opacity: 1; scale: 1; }
+  .cursor:global(.is-label) .cursor-dot { scale: 0; }
+  .cursor:global(.is-down) .cursor-ring::before { scale: 0.8; }
+  .cursor:global(.is-label.is-down) .cursor-ring::before { scale: 2; }
+</style>

@@ -1,0 +1,144 @@
+---
+// Drop a file named <name>.jpg|jpeg|png|webp into src/assets/photos/ and it
+// replaces the designed placeholder, optimised to AVIF + WebP. No code change.
+// (The prop is `name`, not `slot`: Astro reserves `slot` for named slots.)
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  name: string;
+  alt: string;
+  /** handwritten placeholder label, e.g. "dog on the grooming table" */
+  label: string;
+  ratio?: '4/5' | '3/2' | '16/9' | '2/3' | '1/1' | '21/9';
+  widths?: number[];
+  sizes?: string;
+  eager?: boolean;
+  /** object-position for the real photo, e.g. "50% 20%" */
+  focus?: string;
+  class?: string;
+}
+
+const {
+  name,
+  alt,
+  label,
+  ratio = '3/2',
+  widths = [480, 800, 1200, 1600],
+  sizes = '(min-width: 1024px) 50vw, 100vw',
+  eager = false,
+  focus = '50% 50%',
+  class: className = '',
+} = Astro.props;
+
+const files = import.meta.glob<{ default: ImageMetadata }>('/src/assets/photos/*.{jpg,jpeg,png,webp}', {
+  eager: true,
+});
+const found = Object.entries(files).find(([path]) => path.split('/').pop()!.replace(/\.[^.]+$/, '') === name);
+const image = found?.[1].default;
+const [rw, rh] = ratio.split('/').map(Number);
+---
+
+<figure class:list={['photo', className, { 'photo--empty': !image }]} style={`--ratio:${rw}/${rh}; --focus:${focus}`} data-photo={name}>
+  {
+    image ? (
+      <Picture
+        src={image}
+        alt={alt}
+        widths={widths.filter((w) => w <= image.width)}
+        sizes={sizes}
+        formats={['avif', 'webp']}
+        loading={eager ? 'eager' : 'lazy'}
+        fetchpriority={eager ? 'high' : 'auto'}
+        decoding="async"
+      />
+    ) : (
+      <div class="photo__ph" role="img" aria-label={`Photo to come: ${alt}`}>
+        <span class="photo__ticks photo__ticks--x" aria-hidden="true" />
+        <span class="photo__ticks photo__ticks--y" aria-hidden="true" />
+        <span class="photo__label hand" aria-hidden="true">photo: {label}</span>
+        <span class="photo__slot" aria-hidden="true">
+          {name}.jpg · {rw}:{rh}
+        </span>
+      </div>
+    )
+  }
+</figure>
+
+<style>
+  .photo {
+    position: relative;
+    margin: 0;
+    aspect-ratio: var(--ratio);
+    overflow: hidden;
+    background: var(--biscuit-deep);
+  }
+  .photo :global(picture),
+  .photo :global(img) {
+    width: 100%;
+    height: 100%;
+  }
+  .photo :global(img) {
+    object-fit: cover;
+    object-position: var(--focus);
+    /* warm grade so every photo sits in the palette */
+    filter: sepia(0.14) saturate(0.94) contrast(0.95) brightness(1.03);
+  }
+  .photo:not(.photo--empty)::after {
+    /* lifted blacks */
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgb(58 22 38 / 0.06);
+    mix-blend-mode: lighten;
+    pointer-events: none;
+  }
+
+  .photo__ph {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(120% 90% at 30% 20%, rgb(255 251 243 / 0.55), transparent 60%),
+      repeating-linear-gradient(-38deg, transparent 0 14px, rgb(58 22 38 / 0.035) 14px 15px),
+      var(--biscuit-deep);
+  }
+  .photo__ticks {
+    position: absolute;
+    --tick: rgb(58 22 38 / 0.45);
+  }
+  .photo__ticks--x {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 12px;
+    background: var(--ticks-x);
+    transform: scaleY(-1);
+  }
+  .photo__ticks--y {
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 12px;
+    background: var(--ticks-y);
+  }
+  .photo__label {
+    position: absolute;
+    left: 14%;
+    right: 10%;
+    top: 50%;
+    translate: 0 -50%;
+    rotate: -3deg;
+    font-size: clamp(1.5rem, 2.4vw, 2.1rem);
+    color: var(--plum-soft);
+    text-wrap: balance;
+  }
+  .photo__slot {
+    position: absolute;
+    right: 12px;
+    bottom: 20px;
+    font: 600 0.66rem/1 var(--f-body);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--plum-soft);
+  }
+</style>

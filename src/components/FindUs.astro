@@ -1,0 +1,329 @@
+---
+import { site, CONFIRM } from '../data/site';
+---
+
+<section class="find wrap cv-auto" id="find-us" data-section="Find us" aria-labelledby="find-title">
+  <div class="find__grid">
+    <div class="find__info">
+      <div class="sign" role="img" aria-label="Street sign: 562 Port Road">
+        <span class="sign__no num">562</span>
+        <span class="sign__name">PORT RD</span>
+        <span class="sign__sub">ALLENBY GARDENS</span>
+      </div>
+
+      <h2 class="find__title" id="find-title">Find us on <em>Port&nbsp;Road.</em></h2>
+
+      <dl class="find__list">
+        <div>
+          <dt class="eyebrow">Address</dt>
+          <dd>
+            {site.address.street}<br />
+            {site.address.suburb} {site.address.state} {site.address.postcode}
+          </dd>
+        </div>
+        <div>
+          <dt class="eyebrow">Phone</dt>
+          <dd><a class="ink-link ink-link--always num" href={`tel:${site.phone.tel}`} data-cursor="Call">{site.phone.display}</a></dd>
+        </div>
+        <div>
+          <dt class="eyebrow">Email</dt>
+          <dd><a class="ink-link ink-link--always" href={`mailto:${site.email}`}>{site.email}</a></dd>
+        </div>
+        <div>
+          <dt class="eyebrow">Follow</dt>
+          <dd class="find__social">
+            <a class="ink-link ink-link--always" href={site.social.instagram.url} target="_blank" rel="noopener">Instagram {site.social.instagram.handle}</a>
+            <a class="ink-link ink-link--always" href={site.social.facebook.url} target="_blank" rel="noopener">Facebook</a>
+          </dd>
+        </div>
+      </dl>
+
+      <a class="directions" href={site.maps.url} target="_blank" rel="noopener">
+        Get directions <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+
+    <div class="find__side">
+      <div class="map" data-map>
+        <span class="map__ticks map__ticks--top" aria-hidden="true"></span>
+        <span class="map__ticks map__ticks--left" aria-hidden="true"></span>
+        <div class="map__frame" data-map-frame>
+          <button class="map__poster" type="button" data-map-load data-map-src={site.maps.embed} data-cursor="Open">
+            <svg class="map__roads" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <path d="M-20 214 L 420 118" class="road road--main"></path>
+              <path d="M70 -10 L 120 320" class="road"></path>
+              <path d="M250 -10 L 300 320" class="road"></path>
+              <path d="M-20 70 L 420 40" class="road road--thin"></path>
+              <path d="M-20 290 L 420 250" class="road road--thin"></path>
+              <text x="300" y="132" class="road__label" transform="rotate(-12 300 132)">PORT RD</text>
+            </svg>
+            <span class="map__pin" aria-hidden="true"></span>
+            <span class="map__cta">Load the map</span>
+            <span class="sr-only">Loads an interactive Google map</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="hours">
+        <h3 class="hours__title eyebrow">Hours</h3>
+        <table class="hours__table">
+          <tbody>
+            {
+              site.hours.map((h, i) => (
+                <tr data-dow={(i + 1) % 7}>
+                  <th scope="row">{h.day}</th>
+                  <td>
+                    {h.text === null
+                      ? 'Closed'
+                      : h.text.includes(CONFIRM)
+                        ? h.text.split(CONFIRM).map((part, j, arr) => (
+                            <>
+                              {part}
+                              {j < arr.length - 1 && <span class="confirm">CONFIRM</span>}
+                            </>
+                          ))
+                        : h.text}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .find {
+    position: relative;
+    padding-top: 110px;
+    padding-bottom: 210px;
+    contain-intrinsic-size: auto 1300px;
+  }
+  .find__grid {
+    display: grid;
+    gap: 64px;
+  }
+
+  /* ---------- enamel street sign ---------- */
+  .sign {
+    position: relative;
+    display: inline-grid;
+    grid-template-columns: auto auto;
+    grid-template-areas: 'no name' 'no sub';
+    align-items: center;
+    column-gap: 18px;
+    padding: 16px 28px 14px 16px;
+    background: var(--plum-ink);
+    color: var(--chalk);
+    border-radius: 14px;
+    box-shadow:
+      inset 0 0 0 5px var(--plum-ink),
+      inset 0 0 0 8px var(--chalk),
+      0 1px 0 rgb(28 22 18 / 0.2);
+    rotate: -2deg;
+  }
+  .sign::before,
+  .sign::after {
+    /* screw heads */
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 7px;
+    height: 7px;
+    margin-top: -3.5px;
+    border-radius: 50%;
+    background: var(--apricot);
+    box-shadow: inset 0 -1px 0 rgb(28 22 18 / 0.4);
+  }
+  .sign::before { left: -14px; }
+  .sign::after { right: -14px; }
+  .sign__no {
+    grid-area: no;
+    display: grid;
+    place-items: center;
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    background: var(--mima-orange);
+    color: var(--plum-ink);
+    font: 800 1.7rem/1 var(--f-body);
+  }
+  .sign__name {
+    grid-area: name;
+    font: 800 clamp(2.4rem, 1.8rem + 2vw, 3.6rem) / 0.95 var(--f-body);
+    letter-spacing: 0.06em;
+  }
+  .sign__sub {
+    grid-area: sub;
+    font: 650 0.74rem/1 var(--f-body);
+    letter-spacing: 0.34em;
+    opacity: 0.85;
+  }
+
+  .find__title {
+    margin-top: 56px;
+    font-size: var(--step-3);
+  }
+  .find__title em { color: var(--mima-orange); font-weight: 520; }
+
+  .find__list {
+    display: grid;
+    gap: 22px;
+    margin: 36px 0 0;
+  }
+  .find__list dt { color: var(--plum-soft); }
+  .find__list dd {
+    margin: 6px 0 0;
+    font-size: 1.15rem;
+  }
+  .find__social { display: flex; flex-wrap: wrap; gap: 6px 22px; }
+
+  .directions {
+    display: inline-flex;
+    gap: 10px;
+    margin-top: 36px;
+    padding: 15px 26px;
+    border-radius: 999px;
+    background: var(--mima-orange);
+    color: var(--plum-ink);
+    font-weight: 650;
+    text-decoration: none;
+    transition: background-color 0.3s, color 0.3s;
+  }
+  .directions:hover {
+    background: var(--plum-ink);
+    color: var(--chalk);
+  }
+
+  /* ---------- map, framed by ruler ticks ---------- */
+  .map {
+    position: relative;
+    padding: 22px 0 0 22px;
+  }
+  .map__ticks { position: absolute; --tick: var(--plum-ink); }
+  .map__ticks--top { left: 22px; right: 0; top: 0; height: 16px; background: var(--ticks-x); transform: scaleY(-1); }
+  .map__ticks--left { top: 22px; bottom: 0; left: 0; width: 16px; background: var(--ticks-y); transform: scaleX(-1); }
+  .map__frame {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border: 1px solid var(--hairline-strong);
+    background: var(--biscuit-deep);
+    overflow: hidden;
+  }
+  .map__frame :global(iframe) {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    filter: sepia(0.35) saturate(0.9) hue-rotate(-10deg);
+  }
+  .map__poster {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    padding: 0;
+    background: #efe2cd;
+    color: var(--plum-ink);
+  }
+  .map__roads {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .road { stroke: var(--chalk); stroke-width: 14; fill: none; }
+  .road--main { stroke: var(--apricot); stroke-width: 26; }
+  .road--thin { stroke-width: 7; }
+  .road__label { fill: var(--plum-ink); font: 700 11px var(--f-body); letter-spacing: 0.24em; }
+  .map__pin {
+    position: absolute;
+    left: 54%;
+    top: 46%;
+    width: 26px;
+    height: 26px;
+    margin: -26px 0 0 -13px;
+    border-radius: 50% 50% 50% 0;
+    rotate: -45deg;
+    background: var(--plum-ink);
+    box-shadow: 0 0 0 5px rgb(58 22 38 / 0.18);
+  }
+  .map__cta {
+    position: absolute;
+    left: 18px;
+    bottom: 16px;
+    padding: 9px 16px;
+    border-radius: 999px;
+    background: var(--chalk);
+    font-weight: 650;
+    font-size: 0.95rem;
+    box-shadow: 0 0 0 1px var(--hairline);
+  }
+
+  .hours { margin-top: 44px; }
+  .hours__title { font-family: var(--f-body); font-size: 0.78rem; letter-spacing: 0.16em; line-height: 1; color: var(--plum-soft); }
+  .hours__table {
+    width: 100%;
+    margin-top: 12px;
+    border-collapse: collapse;
+    font-size: 1rem;
+  }
+  .hours__table th,
+  .hours__table td {
+    padding: 10px 8px;
+    text-align: left;
+    border-bottom: 1px solid var(--hairline);
+    font-weight: 500;
+  }
+  .hours__table th { width: 40%; }
+  .hours__table tr.is-today {
+    background: var(--apricot);
+  }
+  .hours__table tr.is-today th::after {
+    content: 'today';
+    margin-left: 10px;
+    font: 400 1.35rem/1 var(--f-hand);
+  }
+
+  @media (min-width: 1024px) {
+    .find { padding-top: 150px; }
+    .find__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--col-gap);
+    }
+    .find__info { grid-column: 1 / 6; }
+    .find__side { grid-column: 7 / 13; margin-top: 120px; }
+    .map { margin-right: calc(-1 * var(--gutter)); }
+  }
+</style>
+
+<script>
+  import { onPage } from '../scripts/motion';
+
+  onPage(() => {
+    const section = document.querySelector<HTMLElement>('.find');
+    if (!section) return;
+
+    // today's row, in Adelaide time
+    const day = new Intl.DateTimeFormat('en-AU', { weekday: 'short', timeZone: 'Australia/Adelaide' }).format(new Date());
+    const dow = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(day);
+    section.querySelector(`tr[data-dow="${dow}"]`)?.classList.add('is-today');
+
+    // click-to-load map keeps the page fast
+    const btn = section.querySelector<HTMLButtonElement>('[data-map-load]');
+    const load = () => {
+      const frame = section.querySelector<HTMLElement>('[data-map-frame]')!;
+      const iframe = document.createElement('iframe');
+      iframe.src = btn!.dataset.mapSrc!;
+      iframe.title = "Map: Mima's Grooming, 562 Port Road, Allenby Gardens";
+      iframe.loading = 'lazy';
+      iframe.referrerPolicy = 'no-referrer-when-downgrade';
+      frame.replaceChildren(iframe);
+      iframe.focus();
+    };
+    btn?.addEventListener('click', load, { once: true });
+    return () => btn?.removeEventListener('click', load);
+  });
+</script>

@@ -1,0 +1,112 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '../styles/fonts.css';
+import '../styles/global.css';
+// Same files Vite emits for the @font-face rules in fonts.css, so the preloads are reused, not doubled.
+import frauncesUrl from '../../node_modules/@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2?url';
+import reenieUrl from '../../node_modules/@fontsource/reenie-beanie/files/reenie-beanie-latin-400-normal.woff2?url';
+import schibstedUrl from '../../node_modules/@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2?url';
+import { site } from '../data/site';
+import CombWipe from '../components/CombWipe.astro';
+import Cursor from '../components/Cursor.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+  /** pages that use the Google Maps embed */
+  preconnectMaps?: boolean;
+}
+
+const { title = site.title, description = site.description, noindex = false, preconnectMaps = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL('/og.jpg', Astro.site);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'LocalBusiness',
+  '@id': `${Astro.site}#business`,
+  name: site.name,
+  description: site.description,
+  url: Astro.site?.toString(),
+  telephone: site.phone.tel,
+  email: site.email,
+  image: ogImage.toString(),
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: site.address.street,
+    addressLocality: site.address.suburb,
+    addressRegion: site.address.state,
+    postalCode: site.address.postcode,
+    addressCountry: site.address.country,
+  },
+  geo: { '@type': 'GeoCoordinates', latitude: site.geo.lat, longitude: site.geo.lng },
+  hasMap: site.maps.url,
+  sameAs: [site.social.instagram.url, site.social.facebook.url, site.maps.url],
+  knowsAbout: ['Dog grooming', 'Dog styling', 'Dog wash and dry', 'Dog skin treatments', 'Dog flea treatments'],
+};
+---
+
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#F4EBDD" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href={frauncesUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={schibstedUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={reenieUrl} as="font" type="font/woff2" crossorigin />
+    {preconnectMaps && <link rel="preconnect" href="https://www.google.com" />}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:locale" content="en_AU" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+    <!-- decide before first paint: JS on? comb wipe already shown this session? -->
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        d.classList.add('js');
+        var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var seen = false;
+        try { seen = sessionStorage.getItem('mima:combed') === '1'; } catch (e) {}
+        if (!seen && !reduced) d.classList.add('comb-on');
+      })();
+    </script>
+
+    <ClientRouter fallback="swap" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <CombWipe />
+    <Cursor />
+    <slot />
+
+    <script>
+      import { onPage } from '../scripts/motion';
+      import { startLenis, stopLenis } from '../scripts/lenis';
+      import { startCursor, stopCursor } from '../scripts/cursor';
+
+      onPage(() => {
+        startLenis();
+        startCursor();
+        return () => {
+          stopLenis();
+          stopCursor();
+        };
+      });
+    </script>
+  </body>
+</html>

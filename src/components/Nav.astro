@@ -1,0 +1,343 @@
+---
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { site, nav } from '../data/site';
+
+// Drop the real logo at /public/brand/logo.svg and it replaces the type wordmark.
+const hasLogo = existsSync(join(process.cwd(), 'public/brand/logo.svg'));
+const { home = '' } = Astro.props as { home?: string };
+---
+
+<header class="nav" data-nav>
+  <a class="nav__mark" href={home || '#top'} aria-label={`${site.name}, back to top`}>
+    {
+      hasLogo ? (
+        <img src="/brand/logo.svg" alt="" width="120" height="48" />
+      ) : (
+        <span class="mark" aria-hidden="true">
+          <span class="mark__script">mima's</span>
+          <span class="mark__caps">GROOMING</span>
+        </span>
+      )
+    }
+  </a>
+
+  <nav class="nav__links" aria-label="Main">
+    <ul>
+      {
+        nav.map((n) => (
+          <li>
+            <a class="ink-link" href={`${home}${n.href}`}>
+              {n.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <a class="book-btn" href={`${home}#book`} data-cursor="Book">
+      <span class="book-btn__fill" aria-hidden="true"></span>
+      <span class="book-btn__label">
+        <span>Book</span>
+        <span class="book-btn__clone" aria-hidden="true">Book</span>
+      </span>
+    </a>
+  </nav>
+
+  <button class="nav__burger" type="button" aria-haspopup="dialog" aria-controls="menu" data-menu-open>
+    <span class="sr-only">Open menu</span>
+    <span class="burger" aria-hidden="true"><i></i><i></i></span>
+  </button>
+</header>
+
+<dialog class="menu on-dark" id="menu" aria-label="Menu" data-menu>
+  <div class="menu__top">
+    <span class="mark mark--light" aria-hidden="true">
+      <span class="mark__script">mima's</span>
+      <span class="mark__caps">GROOMING</span>
+    </span>
+    <button class="menu__close" type="button" data-menu-close>Close</button>
+  </div>
+  <ul class="menu__list">
+    {
+      [...nav, { href: '#book', label: 'Book' }].map((n, i) => (
+        <li style={`--i:${i}`}>
+          <a href={`${home}${n.href}`} data-menu-link>
+            {n.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="menu__foot">
+    <a href={`tel:${site.phone.tel}`} class="num">{site.phone.display}</a>
+    <span>{site.address.street}, {site.address.suburb}</span>
+  </p>
+</dialog>
+
+<div class="bar" role="navigation" aria-label="Quick contact">
+  <a class="bar__call" href={`tel:${site.phone.tel}`}>Call <span class="num">{site.phone.display}</span></a>
+  <a class="bar__book" href={`${home}#book`}>Book</a>
+</div>
+
+<style>
+  .nav {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 800;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 14px var(--gutter);
+    transition: background-color 0.35s, box-shadow 0.35s, translate 0.45s var(--ease-out);
+  }
+  .nav.is-scrolled {
+    background: var(--biscuit);
+    box-shadow: 0 1px 0 var(--hairline);
+  }
+  @media (min-width: 1024px) {
+    .nav { padding-left: calc(var(--gutter) + var(--ruler-w)); }
+  }
+
+  .nav__mark { text-decoration: none; display: block; }
+  .mark {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    color: var(--plum-ink);
+    line-height: 1;
+  }
+  .mark__script {
+    font: italic 600 1.9rem/0.8 var(--f-display);
+    letter-spacing: -0.03em;
+  }
+  .mark__caps {
+    font: 700 0.56rem/1 var(--f-body);
+    letter-spacing: 0.42em;
+    margin: 4px -0.42em 0 0;
+  }
+  .mark--light { color: var(--chalk); }
+
+  .nav__links {
+    display: none;
+    align-items: center;
+    gap: clamp(20px, 2.4vw, 40px);
+  }
+  .nav__links ul {
+    display: flex;
+    gap: clamp(18px, 2.2vw, 34px);
+    list-style: none;
+    font-size: 0.98rem;
+    font-weight: 500;
+  }
+  @media (min-width: 900px) {
+    .nav__links { display: flex; }
+    .nav__burger { display: none; }
+  }
+
+  /* Book: orange fill, plum text; plum sweeps in from the left, label slides up */
+  .book-btn {
+    position: relative;
+    display: inline-flex;
+    overflow: hidden;
+    padding: 12px 26px;
+    border-radius: 999px;
+    background: var(--mima-orange);
+    color: var(--plum-ink);
+    font-weight: 650;
+    text-decoration: none;
+    isolation: isolate;
+  }
+  .book-btn__fill {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--plum-ink);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.4s var(--ease-out);
+  }
+  .book-btn__label {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    height: 1.3em;
+    line-height: 1.3;
+  }
+  .book-btn__label > span {
+    display: block;
+    transition: transform 0.4s var(--ease-out);
+  }
+  .book-btn__clone {
+    position: absolute;
+    inset: 100% 0 auto;
+    color: var(--chalk);
+  }
+  .book-btn:hover .book-btn__fill,
+  .book-btn:focus-visible .book-btn__fill {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+  .book-btn:hover .book-btn__label > span,
+  .book-btn:focus-visible .book-btn__label > span {
+    transform: translateY(-100%);
+  }
+
+  .nav__burger {
+    border: 0;
+    background: none;
+    padding: 12px 4px 12px 12px;
+    color: var(--plum-ink);
+  }
+  .burger {
+    display: grid;
+    gap: 7px;
+    width: 30px;
+  }
+  .burger i {
+    display: block;
+    height: 2px;
+    background: currentColor;
+  }
+  .burger i:last-child { width: 70%; justify-self: end; }
+
+  /* ---------- full-screen menu ---------- */
+  .menu {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 18px var(--gutter) calc(28px + env(safe-area-inset-bottom));
+    border: 0;
+    background: var(--plum-ink);
+    color: var(--chalk);
+    flex-direction: column;
+  }
+  .menu[open] { display: flex; }
+  .menu::backdrop { background: transparent; }
+  .menu__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .menu__close {
+    border: 0;
+    background: none;
+    color: var(--chalk);
+    font: 650 0.8rem/1 var(--f-body);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 14px 0 14px 14px;
+  }
+  .menu__list {
+    list-style: none;
+    margin: auto 0;
+    padding: 0;
+  }
+  .menu__list li {
+    overflow: hidden;
+    border-bottom: 1px solid rgb(255 251 243 / 0.16);
+  }
+  .menu__list a {
+    display: block;
+    padding: 6px 0 10px;
+    font: 500 56px/1.05 var(--f-display);
+    letter-spacing: -0.03em;
+    color: var(--chalk);
+    text-decoration: none;
+    transform: translateY(105%);
+    transition: transform 0.6s var(--ease-out);
+    transition-delay: calc(var(--i) * 60ms + 80ms);
+  }
+  .menu__list li:last-child a {
+    font-style: italic;
+    color: var(--mima-orange);
+  }
+  .menu.is-in .menu__list a { transform: none; }
+  .menu__foot {
+    display: grid;
+    gap: 4px;
+    font-size: 0.95rem;
+    color: rgb(255 251 243 / 0.8);
+  }
+  .menu__foot a {
+    font: 500 1.8rem/1.1 var(--f-display);
+    color: var(--chalk);
+    text-decoration: none;
+  }
+
+  /* ---------- mobile bottom bar ---------- */
+  .bar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 790;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--plum-ink);
+  }
+  .bar a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 58px;
+    font-weight: 650;
+    text-decoration: none;
+  }
+  .bar__call { color: var(--chalk); }
+  .bar__call .num { font-weight: 450; opacity: 0.85; font-size: 0.9em; }
+  .bar__book { background: var(--mima-orange); color: var(--plum-ink); }
+  @media (min-width: 768px) {
+    .bar { display: none; }
+  }
+  @media (max-width: 360px) {
+    .bar__call .num { display: none; }
+  }
+</style>
+
+<script>
+  import { onPage } from '../scripts/motion';
+  import { getLenis } from '../scripts/lenis';
+
+  onPage(() => {
+    const nav = document.querySelector<HTMLElement>('[data-nav]');
+    const menu = document.querySelector<HTMLDialogElement>('[data-menu]');
+    if (!nav || !menu) return;
+
+    const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 40);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    const open = () => {
+      menu.showModal();
+      getLenis()?.stop();
+      requestAnimationFrame(() => menu.classList.add('is-in'));
+    };
+    const close = () => {
+      menu.classList.remove('is-in');
+      menu.close();
+      getLenis()?.start();
+    };
+    const openBtn = nav.querySelector('[data-menu-open]')!;
+    const closeBtn = menu.querySelector('[data-menu-close]')!;
+    openBtn.addEventListener('click', open);
+    closeBtn.addEventListener('click', close);
+    menu.addEventListener('cancel', () => {
+      menu.classList.remove('is-in');
+      getLenis()?.start();
+    });
+    // close first, then the global anchor handler scrolls
+    const links = menu.querySelectorAll('[data-menu-link]');
+    links.forEach((a) => a.addEventListener('click', close));
+
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      openBtn.removeEventListener('click', open);
+      closeBtn.removeEventListener('click', close);
+      links.forEach((a) => a.removeEventListener('click', close));
+      if (menu.open) close();
+    };
+  });
+</script>

@@ -1,0 +1,135 @@
+---
+// Signature moment 1: 14 plum "comb teeth" sweep away left-to-right.
+// Shown once per session on load, reused as the page transition between pages.
+const strips = Array.from({ length: 14 });
+---
+
+<div class="comb" data-comb aria-hidden="true" transition:persist="comb">
+  {strips.map(() => <span class="comb__tooth" />)}
+  <p class="comb__count hand"><span>Brushing out the tangles…</span> <span class="num" data-comb-count>0</span></p>
+  <button class="comb__skip" type="button" tabindex="-1" data-comb-skip>Skip</button>
+</div>
+
+<style>
+  .comb {
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    display: none;
+    pointer-events: none;
+  }
+  :global(html.comb-on) .comb,
+  .comb.is-active {
+    display: grid;
+    grid-template-columns: repeat(14, 1fr);
+    pointer-events: auto;
+  }
+  .comb__tooth {
+    display: block;
+    height: 100%;
+    background: var(--plum-ink);
+    /* hairline gap between teeth, like a comb */
+    box-shadow: 1px 0 0 rgb(244 235 221 / 0.06);
+    will-change: transform;
+  }
+  .comb__count {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    margin: 0;
+    color: var(--apricot);
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    white-space: nowrap;
+    rotate: -2deg;
+  }
+  .comb__skip {
+    position: absolute;
+    right: var(--gutter);
+    bottom: 24px;
+    padding: 8px 12px;
+    border: 0;
+    background: none;
+    color: var(--chalk);
+    font: 600 0.78rem/1 var(--f-body);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0.7;
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+
+  const KEY = 'mima:combed';
+  const root = document.querySelector<HTMLElement>('[data-comb]')!;
+  const teeth = () => Array.from(root.querySelectorAll<HTMLElement>('.comb__tooth'));
+  const count = root.querySelector<HTMLElement>('[data-comb-count]')!;
+  const label = root.querySelector<HTMLElement>('.comb__count')!;
+  const html = document.documentElement;
+  const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const reveal = () => {
+    html.classList.remove('comb-on');
+    root.classList.remove('is-active');
+    html.dataset.revealed = '1';
+    document.dispatchEvent(new CustomEvent('mima:revealed'));
+  };
+
+  // ---------- first load ----------
+  function intro() {
+    if (!html.classList.contains('comb-on')) {
+      reveal();
+      return;
+    }
+    try {
+      sessionStorage.setItem(KEY, '1');
+    } catch {}
+    const n = { v: 0 };
+    const tl = gsap.timeline({ onComplete: reveal });
+    tl.to(n, {
+      v: 100,
+      duration: 0.5,
+      ease: 'power2.inOut',
+      onUpdate: () => (count.textContent = String(Math.round(n.v))),
+    })
+      .to(label, { autoAlpha: 0, duration: 0.2 }, 0.42)
+      .to(teeth(), { yPercent: -101, duration: 0.55, ease: 'power3.inOut', stagger: 0.04 }, 0.45);
+    // ≤ 1.6s total, and skippable
+    const skip = () => tl.progress(1);
+    root.addEventListener('pointerdown', skip, { once: true });
+    window.addEventListener('keydown', skip, { once: true });
+    window.addEventListener('wheel', skip, { once: true, passive: true });
+  }
+
+  // ---------- page transitions (404 ↔ home) ----------
+  document.addEventListener('astro:before-preparation', (e) => {
+    if (reduced()) return;
+    const ev = e as Event & { loader: () => Promise<void> };
+    const original = ev.loader;
+    ev.loader = async () => {
+      root.classList.add('is-active');
+      gsap.set(label, { autoAlpha: 0 });
+      const cover = gsap.fromTo(
+        teeth(),
+        { yPercent: 101 },
+        { yPercent: 0, duration: 0.45, ease: 'power3.inOut', stagger: 0.03 },
+      );
+      await Promise.all([cover.then(), original()]);
+    };
+  });
+
+  document.addEventListener('astro:after-swap', () => {
+    if (!root.classList.contains('is-active')) return;
+    gsap.to(teeth(), {
+      yPercent: -101,
+      duration: 0.5,
+      ease: 'power3.inOut',
+      stagger: 0.03,
+      delay: 0.05,
+      onComplete: reveal,
+    });
+  });
+
+  intro();
+</script>
